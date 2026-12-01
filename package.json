@@ -16,8 +16,8 @@
   "contributes": {
     "commands": [
       {
-        "command": "daily-push.helloWorld",
-        "title": "Hello World"
+        "command": "dailyPush.revisarAhora",
+        "title": "Daily Push: Revisar mi racha ahora"
       }
     ]
   },
