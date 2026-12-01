@@ -13,5 +13,5 @@ Necesitas Node.js 20 o superior, Git y VS Code 1.146 o superior.
    ```
 
 2. Abre la carpeta del proyecto en VS Code y pulsa `F5`. Se abre la ventana **Extension Development Host**.
-3. En esa ventana, abre la paleta de comandos (`Ctrl+Shift+P`) y ejecuta **Hello World**.
+3. En esa ventana, abre la paleta de comandos (`Ctrl+Shift+P`) y ejecuta **Daily Push: Revisar mi racha ahora**. Por ahora solo muestra el mensaje "Revisando...".
 4. Si cambias el código, recarga la ventana de pruebas con `Ctrl+R`.
