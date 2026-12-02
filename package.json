@@ -19,7 +19,32 @@
         "command": "dailyPush.revisarAhora",
         "title": "Daily Push: Revisar mi racha ahora"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Daily Push",
+      "properties": {
+        "dailyPush.horaRecordatorio": {
+          "type": "string",
+          "default": "20:00",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "patternErrorMessage": "Usa el formato HH:MM de 24 horas, por ejemplo 20:00.",
+          "markdownDescription": "Hora a la que Daily Push te avisa si hoy no tienes contribuciones (formato `HH:MM`, 24 horas)."
+        },
+        "dailyPush.horaUltimoAviso": {
+          "type": "string",
+          "default": "21:30",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "patternErrorMessage": "Usa el formato HH:MM de 24 horas, por ejemplo 21:30.",
+          "markdownDescription": "Hora del último aviso del día, más directo que el primero (formato `HH:MM`, 24 horas)."
+        },
+        "dailyPush.intervaloMinutos": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "description": "Cada cuántos minutos Daily Push revisa tu racha en GitHub."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",
