@@ -1,0 +1,59 @@
+import * as assert from 'assert';
+import * as vscode from 'vscode';
+import { leerConfiguracion, POR_DEFECTO } from '../configuracion';
+
+const OPCIONES = ['horaRecordatorio', 'horaUltimoAviso', 'intervaloMinutos'];
+
+async function escribir(opcion: string, valor: unknown) {
+	await vscode.workspace
+		.getConfiguration('dailyPush')
+		.update(opcion, valor, vscode.ConfigurationTarget.Global);
+}
+
+suite('Configuración de Daily Push', function () {
+	// Escribir ajustes en disco puede tardar más que los 2 s por defecto de mocha
+	this.timeout(15000);
+
+	teardown(async () => {
+		for (const opcion of OPCIONES) {
+			await escribir(opcion, undefined);
+		}
+	});
+
+	test('sin cambios del usuario devuelve los valores por defecto', () => {
+		assert.deepStrictEqual(leerConfiguracion(), POR_DEFECTO);
+		assert.deepStrictEqual(POR_DEFECTO, {
+			horaRecordatorio: '20:00',
+			horaUltimoAviso: '21:30',
+			intervaloMinutos: 10,
+		});
+	});
+
+	test('lee los valores que el usuario cambia', async () => {
+		await escribir('horaRecordatorio', '19:15');
+		await escribir('horaUltimoAviso', '22:00');
+		await escribir('intervaloMinutos', 5);
+
+		assert.deepStrictEqual(leerConfiguracion(), {
+			horaRecordatorio: '19:15',
+			horaUltimoAviso: '22:00',
+			intervaloMinutos: 5,
+		});
+	});
+
+	test('usa el valor por defecto si la hora está mal escrita', async () => {
+		await escribir('horaRecordatorio', '25:99');
+		await escribir('horaUltimoAviso', 'noche');
+
+		const config = leerConfiguracion();
+		assert.strictEqual(config.horaRecordatorio, POR_DEFECTO.horaRecordatorio);
+		assert.strictEqual(config.horaUltimoAviso, POR_DEFECTO.horaUltimoAviso);
+	});
+
+	test('usa el valor por defecto si el intervalo no es válido', async () => {
+		for (const invalido of [0, -5, 'diez']) {
+			await escribir('intervaloMinutos', invalido);
+			assert.strictEqual(leerConfiguracion().intervaloMinutos, POR_DEFECTO.intervaloMinutos);
+		}
+	});
+});
