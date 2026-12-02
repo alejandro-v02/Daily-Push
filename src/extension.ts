@@ -10,8 +10,20 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.window.showInformationMessage('Revisando...');
 	});
 
+	// Avisa cuando el usuario cambia alguna opción de Daily Push
+	const alCambiarConfiguracion = vscode.workspace.onDidChangeConfiguration((evento) => {
+		if (!evento.affectsConfiguration('dailyPush')) {
+			return;
+		}
+
+		const { horaRecordatorio, horaUltimoAviso, intervaloMinutos } = leerConfiguracion();
+		vscode.window.showInformationMessage(
+			`Daily Push: recordatorio a las ${horaRecordatorio}, último aviso a las ${horaUltimoAviso}, revisión cada ${intervaloMinutos} min.`
+		);
+	});
+
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
-	context.subscriptions.push(revisarAhora);
+	context.subscriptions.push(revisarAhora, alCambiarConfiguracion);
 }
 
 export function deactivate() {}
