@@ -16,6 +16,14 @@ Necesitas Node.js 20 o superior, Git y VS Code 1.146 o superior.
 3. En esa ventana, abre la paleta de comandos (`Ctrl+Shift+P`) y ejecuta **Daily Push: Revisar mi racha ahora**. Por ahora solo muestra el mensaje "Revisando...".
 4. Si cambias el código, recarga la ventana de pruebas con `Ctrl+R`.
 
+## Barra de estado
+
+Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?`. Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
+
+Cuando recibe datos, el texto pasa a `🔥 12 días` y el tooltip detalla la racha y las contribuciones de hoy, con singular y plural correctos (`1 día`, `1 contribución`).
+
+> **Nota:** por ahora el comando usa números inventados para probar la barra. Los datos reales de GitHub llegan en los días 8 al 10 del plan.
+
 ## Configuración
 
 Abre los ajustes (`Ctrl+,`) y busca "Daily Push", o edita `settings.json`:
