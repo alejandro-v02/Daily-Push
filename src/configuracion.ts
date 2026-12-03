@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { parsearHora } from './tiempo';
 
 export interface Configuracion {
 	horaRecordatorio: string;
@@ -12,10 +13,8 @@ export const POR_DEFECTO: Readonly<Configuracion> = {
 	intervaloMinutos: 10,
 };
 
-const FORMATO_HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
-
 function horaValida(valor: unknown, porDefecto: string): string {
-	return typeof valor === 'string' && FORMATO_HORA.test(valor) ? valor : porDefecto;
+	return typeof valor === 'string' && parsearHora(valor) ? valor : porDefecto;
 }
 
 function minutosValidos(valor: unknown, porDefecto: number): number {
