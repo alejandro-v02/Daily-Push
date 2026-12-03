@@ -20,3 +20,13 @@ export function parsearHora(texto: string): Hora {
 	const [horas, minutos] = texto.split(':').map(Number);
 	return { horas, minutos };
 }
+
+/**
+ * Indica si la hora local de hoy ya llegó a `hora` (por ejemplo "20:00").
+ * `ahora` solo existe para poder probar la función con una fecha fija.
+ */
+export function yaPaso(hora: string, ahora: Date = new Date()): boolean {
+	const { horas, minutos } = parsearHora(hora);
+	const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
+	return minutosActuales >= horas * 60 + minutos;
+}
