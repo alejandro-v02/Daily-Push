@@ -9,3 +9,14 @@ export function fechaLocal(fecha: Date = new Date()): string {
 	const dia = String(fecha.getDate()).padStart(2, '0');
 	return `${anio}-${mes}-${dia}`;
 }
+
+export interface Hora {
+	horas: number;
+	minutos: number;
+}
+
+/** Separa un texto "20:00" en horas y minutos. */
+export function parsearHora(texto: string): Hora {
+	const [horas, minutos] = texto.split(':').map(Number);
+	return { horas, minutos };
+}
