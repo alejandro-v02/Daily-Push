@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { crearBarraEstado } from './barraEstado';
+import { actualizarBarra, crearBarraEstado } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
@@ -11,6 +11,8 @@ export function activate(context: vscode.ExtensionContext) {
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', () => {
 		vscode.window.showInformationMessage('Revisando...');
+		// Números inventados: se reemplazan por los reales de GitHub en el Día 10
+		actualizarBarra(barra, 12, 0);
 	});
 
 	// Avisa cuando el usuario cambia alguna opción de Daily Push

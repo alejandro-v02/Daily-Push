@@ -11,3 +11,9 @@ export function crearBarraEstado(): vscode.StatusBarItem {
 	barra.show();
 	return barra;
 }
+
+/** Muestra la racha actual y las contribuciones de hoy en la barra de estado. */
+export function actualizarBarra(barra: vscode.StatusBarItem, racha: number, hoy: number): void {
+	barra.text = `$(flame) ${racha} días`;
+	barra.tooltip = `Racha: ${racha} días\nContribuciones de hoy: ${hoy}\nHaz clic para revisar ahora`;
+}
