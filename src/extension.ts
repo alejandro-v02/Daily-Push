@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { actualizarBarra, crearBarraEstado } from './barraEstado';
+import { actualizarBarra, crearBarraEstado, mostrarConectar, mostrarSinDatos } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion, recuperarSesion } from './github';
 
@@ -10,9 +10,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const barra = crearBarraEstado();
 
 	// Al arrancar solo recupera una sesión que ya exista; nunca abre el login por su cuenta
-	recuperarSesion().then((sesion) => {
-		console.log(sesion ? `Sesión de GitHub: ${sesion.account.label}` : 'Sin sesión de GitHub');
-	});
+	sincronizarBarra(barra);
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', () => {
@@ -41,6 +39,16 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
 	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarConfiguracion);
+}
+
+/** Ajusta la barra según haya o no una sesión de GitHub. */
+async function sincronizarBarra(barra: vscode.StatusBarItem): Promise<void> {
+	const sesion = await recuperarSesion();
+	if (sesion) {
+		mostrarSinDatos(barra);
+	} else {
+		mostrarConectar(barra);
+	}
 }
 
 export function deactivate() {}

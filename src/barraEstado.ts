@@ -13,13 +13,25 @@ export function contribucionesEnTexto(cantidad: number): string {
 /** Crea y muestra el indicador de racha en la barra de estado. */
 export function crearBarraEstado(): vscode.StatusBarItem {
 	const barra = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
+	mostrarSinDatos(barra);
+	barra.show();
+	return barra;
+}
+
+/** Con sesión de GitHub pero sin datos todavía: racha desconocida, el clic revisa. */
+export function mostrarSinDatos(barra: vscode.StatusBarItem): void {
 	// Los $(...) son íconos integrados de VS Code
 	barra.text = '$(flame) Racha: ?';
 	barra.tooltip = 'Daily Push: haz clic para revisar tu racha ahora';
 	// Al hacer clic se ejecuta el comando declarado en package.json
 	barra.command = 'dailyPush.revisarAhora';
-	barra.show();
-	return barra;
+}
+
+/** Sin sesión de GitHub: invita a conectar y el clic abre el login. */
+export function mostrarConectar(barra: vscode.StatusBarItem): void {
+	barra.text = '$(github) Conectar racha';
+	barra.tooltip = 'Daily Push: haz clic para conectar con GitHub';
+	barra.command = 'dailyPush.conectar';
 }
 
 /** Muestra la racha actual y las contribuciones de hoy en la barra de estado. */
