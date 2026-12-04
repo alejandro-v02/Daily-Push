@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { actualizarBarra, crearBarraEstado } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
+import { iniciarSesion } from './github';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
@@ -13,6 +14,12 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.window.showInformationMessage('Revisando...');
 		// Números inventados: se reemplazan por los reales de GitHub en el Día 10
 		actualizarBarra(barra, 12, 0);
+	});
+
+	// Abre el login de GitHub de VS Code; el token nunca pasa por nuestro código
+	const conectar = vscode.commands.registerCommand('dailyPush.conectar', async () => {
+		const sesion = await iniciarSesion();
+		vscode.window.showInformationMessage(`Conectado como ${sesion.account.label}`);
 	});
 
 	// Avisa cuando el usuario cambia alguna opción de Daily Push
@@ -28,7 +35,7 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
-	context.subscriptions.push(barra, revisarAhora, alCambiarConfiguracion);
+	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarConfiguracion);
 }
 
 export function deactivate() {}

@@ -18,6 +18,10 @@
       {
         "command": "dailyPush.revisarAhora",
         "title": "Daily Push: Revisar mi racha ahora"
+      },
+      {
+        "command": "dailyPush.conectar",
+        "title": "Daily Push: Conectar con GitHub"
       }
     ],
     "configuration": {
