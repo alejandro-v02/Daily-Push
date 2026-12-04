@@ -5,6 +5,8 @@ import {
 	contribucionesEnTexto,
 	crearBarraEstado,
 	diasEnTexto,
+	mostrarConectar,
+	mostrarSinDatos,
 } from '../barraEstado';
 
 suite('Barra de estado', () => {
@@ -46,6 +48,21 @@ suite('Barra de estado', () => {
 
 		assert.strictEqual(barra.text, '$(flame) 0 días');
 		assert.ok(String(barra.tooltip).includes('Hoy: 0 contribuciones'));
+	});
+
+	test('sin sesión invita a conectar y el clic abre el login', () => {
+		mostrarConectar(barra);
+
+		assert.strictEqual(barra.text, '$(github) Conectar racha');
+		assert.strictEqual(barra.command, 'dailyPush.conectar');
+	});
+
+	test('al volver a tener sesión recupera el estado sin datos y el clic revisa', () => {
+		mostrarConectar(barra);
+		mostrarSinDatos(barra);
+
+		assert.strictEqual(barra.text, '$(flame) Racha: ?');
+		assert.strictEqual(barra.command, 'dailyPush.revisarAhora');
 	});
 
 	test('los textos de cantidad respetan singular y plural', () => {
