@@ -1,3 +1,17 @@
+import * as vscode from 'vscode';
+
 // Conexión con GitHub: sesión de VS Code y consultas a la API GraphQL.
-// Se completa en los días 8 al 10 del plan.
-export {};
+// El token lo guarda y lo entrega VS Code: esta extensión nunca lo escribe en disco.
+
+/** Permiso mínimo: solo leer el perfil y el calendario de contribuciones. */
+export const PERMISOS_GITHUB = ['read:user'];
+
+/** Abre el login de GitHub si hace falta y devuelve la sesión. */
+export function iniciarSesion(): Thenable<vscode.AuthenticationSession> {
+	return vscode.authentication.getSession('github', PERMISOS_GITHUB, { createIfNone: true });
+}
+
+/** Recupera la sesión existente sin mostrar ninguna ventana. Devuelve `undefined` si no hay. */
+export function recuperarSesion(): Thenable<vscode.AuthenticationSession | undefined> {
+	return vscode.authentication.getSession('github', PERMISOS_GITHUB, { silent: true });
+}
