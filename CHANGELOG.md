@@ -15,3 +15,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Aviso al cambiar la configuración.
 - Funciones de fecha y hora local: `fechaLocal`, `parsearHora` y `yaPaso`.
 - Pruebas automáticas dentro de VS Code.
+- Comando `Daily Push: Conectar con GitHub` (`dailyPush.conectar`) con el login de VS Code y el permiso `read:user`.
+- Recuperación silenciosa de la sesión de GitHub al arrancar y actualización de la barra cuando la sesión cambia.
+- Estado `Conectar racha` en la barra de estado cuando no hay sesión.

@@ -9,13 +9,14 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Se activa sola al abrir VS Code.
 - El comando **Daily Push: Revisar mi racha ahora**.
 - Un indicador de racha en la barra de estado, con tooltip y clic.
+- Inicio de sesión con GitHub mediante el login de VS Code.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Conectarse a GitHub ni calcular tu racha real (días 8 al 10).
+- Calcular tu racha real con los datos de GitHub (días 9 y 10).
 - Avisarte por la noche (días 11 y 12).
 - Revisar tus commits sin `push` (día 13).
 - Sugerirte ideas de commits reales (días 15 y 16).
@@ -34,9 +35,25 @@ Necesitas Node.js 20 o superior, Git y VS Code 1.146 o superior.
 3. En esa ventana, abre la paleta de comandos (`Ctrl+Shift+P`) y ejecuta **Daily Push: Revisar mi racha ahora**. Por ahora solo muestra el mensaje "Revisando...".
 4. Si cambias el código, recarga la ventana de pruebas con `Ctrl+R`.
 
+## Conexión con GitHub
+
+Daily Push usa el inicio de sesión de GitHub que ya trae VS Code. No tienes que crear ni copiar tokens.
+
+1. Abre la paleta de comandos (`Ctrl+Shift+P`) y ejecuta **Daily Push: Conectar con GitHub**, o haz clic en `Conectar racha` en la barra de estado.
+2. VS Code abre el navegador para que autorices con tu cuenta.
+3. Al terminar aparece el mensaje `Conectado como <tu usuario>`.
+
+Detalles:
+
+- **Permiso mínimo:** solo se pide `read:user`, para leer tu perfil y tu calendario de contribuciones.
+- **El token no se guarda en el proyecto:** lo guarda y lo entrega VS Code. La extensión nunca lo escribe en disco ni en la configuración.
+- **Al abrir VS Code** recupera tu sesión sin mostrar ninguna ventana. Si no hay sesión, la barra muestra `Conectar racha`.
+- **Si abres o cierras sesión** desde el menú de cuentas de VS Code, la barra se actualiza sola.
+- **Si cancelas el login** aparece un aviso y puedes volver a intentarlo.
+
 ## Barra de estado
 
-Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?`. Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
+Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?` (o `Conectar racha` si no hay sesión de GitHub). Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
 
 Cuando recibe datos, el texto pasa a `🔥 12 días` y el tooltip detalla la racha y las contribuciones de hoy, con singular y plural correctos (`1 día`, `1 contribución`).
 
@@ -62,7 +79,7 @@ src/
 ├── barraEstado.ts    Indicador de racha en la barra de estado
 ├── configuracion.ts  Lectura y validación de las opciones dailyPush.*
 ├── tiempo.ts         Fecha local, lectura de horas HH:MM y yaPaso
-├── github.ts         Conexión con GitHub (en construcción)
+├── github.ts         Sesión de GitHub (consultas a la API en construcción)
 ├── git.ts            Estado del Git local (en construcción)
 ├── ideas.ts          Ideas para un commit real (en construcción)
 └── test/             Pruebas que se ejecutan dentro de VS Code
