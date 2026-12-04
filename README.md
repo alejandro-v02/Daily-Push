@@ -2,6 +2,24 @@
 
 Daily Push es una extensión de VS Code que te avisa en la noche si no has subido nada a GitHub y te ayuda a hacer un commit real.
 
+## Estado del proyecto
+
+Daily Push se construye día a día. Hoy ya funciona:
+
+- Se activa sola al abrir VS Code.
+- El comando **Daily Push: Revisar mi racha ahora**.
+- Un indicador de racha en la barra de estado, con tooltip y clic.
+- Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
+- Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
+- Pruebas automáticas dentro de VS Code.
+
+Todavía no hace:
+
+- Conectarse a GitHub ni calcular tu racha real (días 8 al 10).
+- Avisarte por la noche (días 11 y 12).
+- Revisar tus commits sin `push` (día 13).
+- Sugerirte ideas de commits reales (días 15 y 16).
+
 ## Cómo ejecutar la extensión en desarrollo
 
 Necesitas Node.js 20 o superior, Git y VS Code 1.146 o superior.
