@@ -1,13 +1,18 @@
 import * as vscode from 'vscode';
 import { actualizarBarra, crearBarraEstado } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
-import { iniciarSesion } from './github';
+import { iniciarSesion, recuperarSesion } from './github';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
 	console.log('Daily Push activo con la configuración:', leerConfiguracion());
 
 	const barra = crearBarraEstado();
+
+	// Al arrancar solo recupera una sesión que ya exista; nunca abre el login por su cuenta
+	recuperarSesion().then((sesion) => {
+		console.log(sesion ? `Sesión de GitHub: ${sesion.account.label}` : 'Sin sesión de GitHub');
+	});
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', () => {
