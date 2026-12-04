@@ -25,6 +25,13 @@ export function activate(context: vscode.ExtensionContext) {
 		vscode.window.showInformationMessage(`Conectado como ${sesion.account.label}`);
 	});
 
+	// Si el usuario abre o cierra sesión de GitHub (por ejemplo desde el menú de cuentas), actualiza la barra
+	const alCambiarSesion = vscode.authentication.onDidChangeSessions((evento) => {
+		if (evento.provider.id === 'github') {
+			sincronizarBarra(barra);
+		}
+	});
+
 	// Avisa cuando el usuario cambia alguna opción de Daily Push
 	const alCambiarConfiguracion = vscode.workspace.onDidChangeConfiguration((evento) => {
 		if (!evento.affectsConfiguration('dailyPush')) {
@@ -38,7 +45,7 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
-	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarConfiguracion);
+	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarSesion, alCambiarConfiguracion);
 }
 
 /** Ajusta la barra según haya o no una sesión de GitHub. */
