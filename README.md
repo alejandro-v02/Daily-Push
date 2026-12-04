@@ -54,6 +54,20 @@ Abre los ajustes (`Ctrl+,`) y busca "Daily Push", o edita `settings.json`:
 
 Si escribes a mano un valor inválido en `settings.json`, Daily Push usa el valor por defecto de esa opción. Al cambiar cualquier opción, la extensión muestra un mensaje con los valores actuales.
 
+## Estructura del proyecto
+
+```text
+src/
+├── extension.ts      Punto de entrada: activa la extensión y registra comandos
+├── barraEstado.ts    Indicador de racha en la barra de estado
+├── configuracion.ts  Lectura y validación de las opciones dailyPush.*
+├── tiempo.ts         Fecha local, lectura de horas HH:MM y yaPaso
+├── github.ts         Conexión con GitHub (en construcción)
+├── git.ts            Estado del Git local (en construcción)
+├── ideas.ts          Ideas para un commit real (en construcción)
+└── test/             Pruebas que se ejecutan dentro de VS Code
+```
+
 ## Pruebas
 
 ```bash
