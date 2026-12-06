@@ -15,3 +15,43 @@ export function iniciarSesion(): Thenable<vscode.AuthenticationSession> {
 export function recuperarSesion(): Thenable<vscode.AuthenticationSession | undefined> {
 	return vscode.authentication.getSession('github', PERMISOS_GITHUB, { silent: true });
 }
+
+/** Pide el calendario de contribuciones del último año del usuario con sesión iniciada. */
+export const CONSULTA_CALENDARIO = `
+query {
+  viewer {
+    contributionsCollection {
+      contributionCalendar {
+        weeks {
+          contributionDays {
+            date
+            contributionCount
+          }
+        }
+      }
+    }
+  }
+}`;
+
+// Forma de la respuesta de GitHub (los nombres de los campos son los de su API)
+export interface DiaDeApi {
+	date: string;
+	contributionCount: number;
+}
+
+export interface SemanaDeApi {
+	contributionDays: DiaDeApi[];
+}
+
+export interface RespuestaCalendario {
+	data?: {
+		viewer: {
+			contributionsCollection: {
+				contributionCalendar: {
+					weeks: SemanaDeApi[];
+				};
+			};
+		};
+	};
+	errors?: { message: string }[];
+}
