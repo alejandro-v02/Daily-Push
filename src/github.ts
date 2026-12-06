@@ -70,20 +70,59 @@ export function aplanarDias(semanas: SemanaDeApi[]): Dia[] {
 		.sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
+/** Error al hablar con GitHub. `estado` es el código HTTP cuando la respuesta llegó (401 = sesión vencida). */
+export class ErrorGitHub extends Error {
+	readonly estado?: number;
+
+	constructor(mensaje: string, estado?: number) {
+		super(mensaje);
+		this.name = 'ErrorGitHub';
+		this.estado = estado;
+	}
+}
+
 const URL_GRAPHQL = 'https://api.github.com/graphql';
 
 /** Consulta el calendario de contribuciones. El token solo viaja a api.github.com. */
 export async function obtenerCalendario(token: string): Promise<SemanaDeApi[]> {
-	const respuesta = await fetch(URL_GRAPHQL, {
-		method: 'POST',
-		headers: {
-			Authorization: `Bearer ${token}`,
-			'Content-Type': 'application/json',
-			'User-Agent': 'daily-push-vscode',
-		},
-		body: JSON.stringify({ query: CONSULTA_CALENDARIO }),
-	});
+	let respuesta: Response;
+	try {
+		respuesta = await fetch(URL_GRAPHQL, {
+			method: 'POST',
+			headers: {
+				Authorization: `Bearer ${token}`,
+				'Content-Type': 'application/json',
+				'User-Agent': 'daily-push-vscode',
+			},
+			body: JSON.stringify({ query: CONSULTA_CALENDARIO }),
+		});
+	} catch {
+		throw new ErrorGitHub('No se pudo conectar con GitHub. Revisa tu conexión a internet.');
+	}
 
-	const cuerpo = (await respuesta.json()) as RespuestaCalendario;
-	return cuerpo.data?.viewer.contributionsCollection.contributionCalendar.weeks ?? [];
+	if (!respuesta.ok) {
+		throw new ErrorGitHub(
+			respuesta.status === 401
+				? 'La sesión de GitHub venció. Vuelve a conectar.'
+				: `GitHub respondió con el estado ${respuesta.status}.`,
+			respuesta.status
+		);
+	}
+
+	let cuerpo: RespuestaCalendario;
+	try {
+		cuerpo = (await respuesta.json()) as RespuestaCalendario;
+	} catch {
+		throw new ErrorGitHub('GitHub devolvió una respuesta que no se pudo leer.', respuesta.status);
+	}
+
+	// GitHub puede responder 200 y aun así informar errores de la consulta en `errors`
+	if (cuerpo.errors?.length) {
+		throw new ErrorGitHub(`GitHub informó un error: ${cuerpo.errors.map((e) => e.message).join('; ')}`);
+	}
+	if (!cuerpo.data) {
+		throw new ErrorGitHub('GitHub devolvió una respuesta sin datos.');
+	}
+
+	return cuerpo.data.viewer.contributionsCollection.contributionCalendar.weeks;
 }
