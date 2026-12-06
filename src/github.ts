@@ -56,6 +56,20 @@ export interface RespuestaCalendario {
 	errors?: { message: string }[];
 }
 
+/** Un día del calendario: fecha local "2026-11-30" y número de contribuciones. */
+export interface Dia {
+	fecha: string;
+	cantidad: number;
+}
+
+/** Junta las semanas de GitHub en una sola lista de días, de la fecha más antigua a la más reciente. */
+export function aplanarDias(semanas: SemanaDeApi[]): Dia[] {
+	return semanas
+		.flatMap((semana) => semana.contributionDays)
+		.map((dia) => ({ fecha: dia.date, cantidad: dia.contributionCount }))
+		.sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
 const URL_GRAPHQL = 'https://api.github.com/graphql';
 
 /** Consulta el calendario de contribuciones. El token solo viaja a api.github.com. */
