@@ -55,3 +55,21 @@ export interface RespuestaCalendario {
 	};
 	errors?: { message: string }[];
 }
+
+const URL_GRAPHQL = 'https://api.github.com/graphql';
+
+/** Consulta el calendario de contribuciones. El token solo viaja a api.github.com. */
+export async function obtenerCalendario(token: string): Promise<SemanaDeApi[]> {
+	const respuesta = await fetch(URL_GRAPHQL, {
+		method: 'POST',
+		headers: {
+			Authorization: `Bearer ${token}`,
+			'Content-Type': 'application/json',
+			'User-Agent': 'daily-push-vscode',
+		},
+		body: JSON.stringify({ query: CONSULTA_CALENDARIO }),
+	});
+
+	const cuerpo = (await respuesta.json()) as RespuestaCalendario;
+	return cuerpo.data?.viewer.contributionsCollection.contributionCalendar.weeks ?? [];
+}
