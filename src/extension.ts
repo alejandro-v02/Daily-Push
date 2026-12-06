@@ -1,7 +1,7 @@
 import * as vscode from 'vscode';
 import { actualizarBarra, crearBarraEstado, mostrarConectar, mostrarSinDatos } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
-import { iniciarSesion, recuperarSesion } from './github';
+import { aplanarDias, iniciarSesion, obtenerCalendario, recuperarSesion } from './github';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
@@ -13,10 +13,24 @@ export function activate(context: vscode.ExtensionContext) {
 	sincronizarBarra(barra);
 
 	// El id del comando debe coincidir con el declarado en package.json
-	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', () => {
+	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
 		vscode.window.showInformationMessage('Revisando...');
 		// Números inventados: se reemplazan por los reales de GitHub en el Día 10
 		actualizarBarra(barra, 12, 0);
+
+		const sesion = await recuperarSesion();
+		if (!sesion) {
+			console.log('Daily Push: conecta con GitHub para consultar tus contribuciones.');
+			return;
+		}
+
+		try {
+			const dias = aplanarDias(await obtenerCalendario(sesion.accessToken));
+			console.log('Daily Push: contribuciones de los últimos 7 días');
+			console.table(dias.slice(-7));
+		} catch (error) {
+			console.error('Daily Push:', error instanceof Error ? error.message : error);
+		}
 	});
 
 	// Abre el login de GitHub de VS Code; el token nunca pasa por nuestro código
