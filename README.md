@@ -10,13 +10,14 @@ Daily Push se construye día a día. Hoy ya funciona:
 - El comando **Daily Push: Revisar mi racha ahora**.
 - Un indicador de racha en la barra de estado, con tooltip y clic.
 - Inicio de sesión con GitHub mediante el login de VS Code.
+- Consulta de tu calendario de contribuciones a la API GraphQL de GitHub.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Calcular tu racha real con los datos de GitHub (días 9 y 10).
+- Calcular tu racha real y mostrarla en la barra de estado (día 10).
 - Avisarte por la noche (días 11 y 12).
 - Revisar tus commits sin `push` (día 13).
 - Sugerirte ideas de commits reales (días 15 y 16).
@@ -51,6 +52,17 @@ Detalles:
 - **Si abres o cierras sesión** desde el menú de cuentas de VS Code, la barra se actualiza sola.
 - **Si cancelas el login** aparece un aviso y puedes volver a intentarlo.
 
+## Consulta de contribuciones
+
+Con la sesión iniciada, **Daily Push: Revisar mi racha ahora** consulta tu calendario de contribuciones a la [API GraphQL de GitHub](https://docs.github.com/en/graphql) y muestra en la consola de depuración los últimos 7 días, cada uno con su fecha y su cantidad de contribuciones.
+
+Para verlo: pulsa `F5`, conecta con GitHub, ejecuta el comando y abre **Debug Console**.
+
+- El token solo se envía a `api.github.com`, y nunca se imprime ni se guarda.
+- Si no hay internet, si la sesión venció o si GitHub devuelve un error, el mensaje queda en la consola en lugar de romper la extensión.
+
+> **Nota:** la barra de estado todavía muestra números inventados. La racha real se calcula en el Día 10.
+
 ## Barra de estado
 
 Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?` (o `Conectar racha` si no hay sesión de GitHub). Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
@@ -79,7 +91,7 @@ src/
 ├── barraEstado.ts    Indicador de racha en la barra de estado
 ├── configuracion.ts  Lectura y validación de las opciones dailyPush.*
 ├── tiempo.ts         Fecha local, lectura de horas HH:MM y yaPaso
-├── github.ts         Sesión de GitHub (consultas a la API en construcción)
+├── github.ts         Sesión de GitHub y consulta del calendario de contribuciones
 ├── git.ts            Estado del Git local (en construcción)
 ├── ideas.ts          Ideas para un commit real (en construcción)
 └── test/             Pruebas que se ejecutan dentro de VS Code

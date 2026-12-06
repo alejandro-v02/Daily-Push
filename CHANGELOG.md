@@ -18,3 +18,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Comando `Daily Push: Conectar con GitHub` (`dailyPush.conectar`) con el login de VS Code y el permiso `read:user`.
 - Recuperación silenciosa de la sesión de GitHub al arrancar y actualización de la barra cuando la sesión cambia.
 - Estado `Conectar racha` en la barra de estado cuando no hay sesión.
+- Consulta GraphQL del calendario de contribuciones (`obtenerCalendario`) y lista de días ordenada (`aplanarDias`).
+- Errores claros para falta de internet, sesión vencida (401) y errores de GraphQL.
+- `Revisar mi racha ahora` imprime en la consola de depuración las contribuciones de los últimos 7 días.
