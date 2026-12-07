@@ -11,13 +11,13 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Un indicador de racha en la barra de estado, con tooltip y clic.
 - Inicio de sesión con GitHub mediante el login de VS Code.
 - Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
+- Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Actualizar la racha sola cada pocos minutos (día 11).
 - Avisarte por la noche (día 12).
 - Revisar tus commits sin `push` (día 13).
 - Sugerirte ideas de commits reales (días 15 y 16).
@@ -72,7 +72,16 @@ Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `�
 
 Cuando recibe datos, el texto pasa a `🔥 12 días` y el tooltip detalla la racha y las contribuciones de hoy, con singular y plural correctos (`1 día`, `1 contribución`).
 
-Por ahora los datos se piden cuando haces clic o ejecutas el comando. La actualización automática llega en el Día 11.
+### Actualización automática
+
+La racha se revisa:
+
+- al abrir VS Code;
+- cada `dailyPush.intervaloMinutos` minutos (10 por defecto), y si cambias ese valor se aplica sin reiniciar;
+- cuando inicias o cierras sesión de GitHub;
+- cuando haces clic en la barra o ejecutas el comando.
+
+Las revisiones automáticas no muestran mensajes: solo actualizan la barra. Si no se puede consultar GitHub (sin internet, sin respuesta en 15 segundos u otro error), la barra muestra `☁ Racha` con el detalle en el tooltip y se reintenta en la siguiente revisión o al hacer clic.
 
 ## Configuración
 
@@ -96,6 +105,8 @@ src/
 ├── tiempo.ts         Fecha local, lectura de horas HH:MM y yaPaso
 ├── github.ts         Sesión de GitHub y consulta del calendario de contribuciones
 ├── racha.ts          Cálculo de la racha y de las contribuciones de hoy
+├── revision.ts       Una revisión completa: sesión, consulta y barra
+├── temporizador.ts   Repite la revisión cada pocos minutos
 ├── git.ts            Estado del Git local (en construcción)
 ├── ideas.ts          Ideas para un commit real (en construcción)
 └── test/             Pruebas que se ejecutan dentro de VS Code
