@@ -3,6 +3,7 @@ import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEst
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion } from './github';
 import { revisar } from './revision';
+import { iniciarTemporizador } from './temporizador';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
@@ -12,6 +13,9 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Revisa al arrancar; usa una sesión que ya exista y nunca abre el login por su cuenta
 	revisar(barra);
+
+	// Y vuelve a revisar cada pocos minutos, sin mostrar mensajes
+	const temporizador = iniciarTemporizador(() => revisar(barra), leerConfiguracion().intervaloMinutos);
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
@@ -67,7 +71,14 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
-	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarSesion, alCambiarConfiguracion);
+	context.subscriptions.push(
+		barra,
+		temporizador,
+		revisarAhora,
+		conectar,
+		alCambiarSesion,
+		alCambiarConfiguracion
+	);
 }
 
 export function deactivate() {}
