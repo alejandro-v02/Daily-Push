@@ -1,13 +1,7 @@
 import * as vscode from 'vscode';
-import {
-	contribucionesEnTexto,
-	crearBarraEstado,
-	diasEnTexto,
-	mostrarConectar,
-	mostrarSinDatos,
-} from './barraEstado';
+import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
-import { iniciarSesion, recuperarSesion } from './github';
+import { iniciarSesion } from './github';
 import { revisar } from './revision';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
@@ -16,8 +10,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const barra = crearBarraEstado();
 
-	// Al arrancar solo recupera una sesión que ya exista; nunca abre el login por su cuenta
-	sincronizarBarra(barra);
+	// Revisa al arrancar; usa una sesión que ya exista y nunca abre el login por su cuenta
+	revisar(barra);
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
@@ -53,10 +47,10 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
-	// Si el usuario abre o cierra sesión de GitHub (por ejemplo desde el menú de cuentas), actualiza la barra
+	// Si el usuario abre o cierra sesión de GitHub (por ejemplo desde el menú de cuentas), vuelve a revisar
 	const alCambiarSesion = vscode.authentication.onDidChangeSessions((evento) => {
 		if (evento.provider.id === 'github') {
-			sincronizarBarra(barra);
+			revisar(barra);
 		}
 	});
 
@@ -74,16 +68,6 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
 	context.subscriptions.push(barra, revisarAhora, conectar, alCambiarSesion, alCambiarConfiguracion);
-}
-
-/** Ajusta la barra según haya o no una sesión de GitHub. */
-async function sincronizarBarra(barra: vscode.StatusBarItem): Promise<void> {
-	const sesion = await recuperarSesion();
-	if (sesion) {
-		mostrarSinDatos(barra);
-	} else {
-		mostrarConectar(barra);
-	}
 }
 
 export function deactivate() {}
