@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
 import {
-	actualizarBarra,
 	contribucionesEnTexto,
 	crearBarraEstado,
 	diasEnTexto,
@@ -8,8 +7,8 @@ import {
 	mostrarSinDatos,
 } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
-import { aplanarDias, iniciarSesion, obtenerCalendario, recuperarSesion } from './github';
-import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
+import { iniciarSesion, recuperarSesion } from './github';
+import { revisar } from './revision';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
@@ -22,8 +21,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
-		const sesion = await recuperarSesion();
-		if (!sesion) {
+		const resultado = await revisar(barra);
+		if (resultado.tipo === 'sin-sesion') {
 			// Sin await: el comando no debe quedarse esperando a que respondas el aviso
 			vscode.window
 				.showWarningMessage('Daily Push: conecta con GitHub para ver tu racha.', 'Conectar')
@@ -32,20 +31,12 @@ export function activate(context: vscode.ExtensionContext) {
 						vscode.commands.executeCommand('dailyPush.conectar');
 					}
 				});
-			return;
-		}
-
-		try {
-			const mapa = mapaDeDias(aplanarDias(await obtenerCalendario(sesion.accessToken)));
-			const racha = calcularRacha(mapa);
-			const hoy = contribucionesHoy(mapa);
-			actualizarBarra(barra, racha, hoy);
+		} else if (resultado.tipo === 'error') {
+			vscode.window.showErrorMessage(`Daily Push: ${resultado.mensaje}`);
+		} else {
 			vscode.window.showInformationMessage(
-				`Daily Push: racha de ${diasEnTexto(racha)}. Hoy: ${contribucionesEnTexto(hoy)}.`
+				`Daily Push: racha de ${diasEnTexto(resultado.racha)}. Hoy: ${contribucionesEnTexto(resultado.hoy)}.`
 			);
-		} catch (error) {
-			const detalle = error instanceof Error ? error.message : String(error);
-			vscode.window.showErrorMessage(`Daily Push: ${detalle}`);
 		}
 	});
 
