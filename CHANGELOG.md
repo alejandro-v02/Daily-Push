@@ -20,4 +20,5 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Estado `Conectar racha` en la barra de estado cuando no hay sesión.
 - Consulta GraphQL del calendario de contribuciones (`obtenerCalendario`) y lista de días ordenada (`aplanarDias`).
 - Errores claros para falta de internet, sesión vencida (401) y errores de GraphQL.
-- `Revisar mi racha ahora` imprime en la consola de depuración las contribuciones de los últimos 7 días.
+- Cálculo de la racha y de las contribuciones de hoy; si hoy va en 0, se cuenta desde ayer.
+- `Revisar mi racha ahora` actualiza la barra con tu racha real y muestra un resumen, o explica por qué no pudo (sin sesión, sesión vencida, sin internet).
