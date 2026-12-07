@@ -15,8 +15,12 @@ suite('Configuración de Daily Push', function () {
 	this.timeout(15000);
 
 	teardown(async () => {
+		// Solo restaura lo que alguna prueba cambió: escribir sin necesidad a veces se queda colgado
 		for (const opcion of OPCIONES) {
-			await escribir(opcion, undefined);
+			const actual = vscode.workspace.getConfiguration('dailyPush').inspect(opcion);
+			if (actual?.globalValue !== undefined) {
+				await escribir(opcion, undefined);
+			}
 		}
 	});
 
