@@ -82,6 +82,8 @@ export class ErrorGitHub extends Error {
 }
 
 const URL_GRAPHQL = 'https://api.github.com/graphql';
+// Si GitHub no contesta en este tiempo, la consulta se cancela y se trata como falta de conexión
+const ESPERA_MAXIMA_MS = 15_000;
 
 /** Consulta el calendario de contribuciones. El token solo viaja a api.github.com. */
 export async function obtenerCalendario(token: string): Promise<SemanaDeApi[]> {
@@ -95,6 +97,7 @@ export async function obtenerCalendario(token: string): Promise<SemanaDeApi[]> {
 				'User-Agent': 'daily-push-vscode',
 			},
 			body: JSON.stringify({ query: CONSULTA_CALENDARIO }),
+			signal: AbortSignal.timeout(ESPERA_MAXIMA_MS),
 		});
 	} catch {
 		throw new ErrorGitHub('No se pudo conectar con GitHub. Revisa tu conexión a internet.');
