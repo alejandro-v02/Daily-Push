@@ -16,33 +16,49 @@ export interface Dependencias {
 
 const REALES: Dependencias = { recuperarSesion, obtenerCalendario };
 
+// Número de la última revisión empezada en cada barra
+const turnos = new WeakMap<vscode.StatusBarItem, number>();
+
 /**
  * Obtiene la sesión, consulta GitHub y actualiza la barra. No muestra mensajes:
  * quien la llama decide qué decirle al usuario. Nunca lanza errores.
+ *
+ * Si mientras tanto empieza otra revisión (un clic, el temporizador o un cambio
+ * de sesión), la antigua ya no toca la barra.
  */
 export async function revisar(
 	barra: vscode.StatusBarItem,
 	dependencias: Dependencias = REALES
 ): Promise<ResultadoRevision> {
+	const turno = (turnos.get(barra) ?? 0) + 1;
+	turnos.set(barra, turno);
+	const vigente = () => turnos.get(barra) === turno;
+
 	try {
 		const sesion = await dependencias.recuperarSesion();
 		if (!sesion) {
-			mostrarConectar(barra);
+			if (vigente()) {
+				mostrarConectar(barra);
+			}
 			return { tipo: 'sin-sesion' };
 		}
-		if (barra.command === 'dailyPush.conectar') {
+		if (vigente() && barra.command === 'dailyPush.conectar') {
 			mostrarSinDatos(barra);
 		}
 
 		const mapa = mapaDeDias(aplanarDias(await dependencias.obtenerCalendario(sesion.accessToken)));
 		const racha = calcularRacha(mapa);
 		const hoy = contribucionesHoy(mapa);
-		actualizarBarra(barra, racha, hoy);
+		if (vigente()) {
+			actualizarBarra(barra, racha, hoy);
+		}
 		return { tipo: 'ok', racha, hoy };
 	} catch (error) {
 		const mensaje = error instanceof Error ? error.message : String(error);
 		console.error('Daily Push:', mensaje);
-		mostrarSinConexion(barra, mensaje);
+		if (vigente()) {
+			mostrarSinConexion(barra, mensaje);
+		}
 		return { tipo: 'error', mensaje };
 	}
 }
