@@ -1,0 +1,66 @@
+import * as assert from 'assert';
+import type { Dia } from '../github';
+import { calcularRacha, contribucionesHoy, mapaDeDias } from '../racha';
+
+// "Hoy" fijo para que las pruebas no dependan del día en que se ejecuten
+const HOY = new Date(2026, 11, 6, 21, 0);
+
+function mapa(...dias: [string, number][]) {
+	return mapaDeDias(dias.map(([fecha, cantidad]): Dia => ({ fecha, cantidad })));
+}
+
+suite('Cálculo de la racha', () => {
+	test('mapaDeDias asocia cada fecha con su cantidad', () => {
+		const resultado = mapa(['2026-12-05', 5], ['2026-12-06', 0]);
+
+		assert.strictEqual(resultado.size, 2);
+		assert.strictEqual(resultado.get('2026-12-05'), 5);
+		assert.strictEqual(resultado.get('2026-12-06'), 0);
+	});
+
+	test('contribucionesHoy devuelve la cantidad de la fecha de hoy, o 0 si no aparece', () => {
+		assert.strictEqual(contribucionesHoy(mapa(['2026-12-06', 3]), HOY), 3);
+		assert.strictEqual(contribucionesHoy(mapa(['2026-12-05', 3]), HOY), 0);
+	});
+
+	test('racha 0: ni hoy ni ayer hay contribuciones', () => {
+		assert.strictEqual(calcularRacha(mapa(['2026-12-04', 8], ['2026-12-05', 0], ['2026-12-06', 0]), HOY), 0);
+		assert.strictEqual(calcularRacha(mapa(), HOY), 0);
+	});
+
+	test('racha 1: solo hoy', () => {
+		assert.strictEqual(calcularRacha(mapa(['2026-12-05', 0], ['2026-12-06', 2]), HOY), 1);
+	});
+
+	test('hoy en 0 con ayer en 5: la racha sigue viva y cuenta desde ayer', () => {
+		assert.strictEqual(calcularRacha(mapa(['2026-12-05', 5], ['2026-12-06', 0]), HOY), 1);
+	});
+
+	test('si el calendario aún no trae hoy, cuenta desde ayer', () => {
+		assert.strictEqual(calcularRacha(mapa(['2026-12-04', 1], ['2026-12-05', 1]), HOY), 2);
+	});
+
+	test('un día en 0 corta la racha', () => {
+		const dias = mapa(
+			['2026-12-02', 4],
+			['2026-12-03', 0],
+			['2026-12-04', 1],
+			['2026-12-05', 2],
+			['2026-12-06', 1]
+		);
+
+		assert.strictEqual(calcularRacha(dias, HOY), 3);
+	});
+
+	test('cruza el cambio de mes', () => {
+		const dias = mapa(['2026-11-29', 1], ['2026-11-30', 1], ['2026-12-01', 1]);
+
+		assert.strictEqual(calcularRacha(dias, new Date(2026, 11, 1, 0, 5)), 3);
+	});
+
+	test('cruza el cambio de año', () => {
+		const dias = mapa(['2026-12-30', 1], ['2026-12-31', 1], ['2027-01-01', 1]);
+
+		assert.strictEqual(calcularRacha(dias, new Date(2027, 0, 1, 23, 59)), 3);
+	});
+});
