@@ -2,6 +2,7 @@ import * as vscode from 'vscode';
 import { actualizarBarra, crearBarraEstado, mostrarConectar, mostrarSinDatos } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { aplanarDias, iniciarSesion, obtenerCalendario, recuperarSesion } from './github';
+import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
 
 // La extensión se activa sola cuando VS Code termina de arrancar (onStartupFinished)
 export function activate(context: vscode.ExtensionContext) {
@@ -15,8 +16,6 @@ export function activate(context: vscode.ExtensionContext) {
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
 		vscode.window.showInformationMessage('Revisando...');
-		// Números inventados: se reemplazan por los reales de GitHub en el Día 10
-		actualizarBarra(barra, 12, 0);
 
 		const sesion = await recuperarSesion();
 		if (!sesion) {
@@ -25,9 +24,8 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 
 		try {
-			const dias = aplanarDias(await obtenerCalendario(sesion.accessToken));
-			console.log('Daily Push: contribuciones de los últimos 7 días');
-			console.table(dias.slice(-7));
+			const mapa = mapaDeDias(aplanarDias(await obtenerCalendario(sesion.accessToken)));
+			actualizarBarra(barra, calcularRacha(mapa), contribucionesHoy(mapa));
 		} catch (error) {
 			console.error('Daily Push:', error instanceof Error ? error.message : error);
 		}
