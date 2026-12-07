@@ -1,5 +1,12 @@
 import * as vscode from 'vscode';
-import { actualizarBarra, crearBarraEstado, mostrarConectar, mostrarSinDatos } from './barraEstado';
+import {
+	actualizarBarra,
+	contribucionesEnTexto,
+	crearBarraEstado,
+	diasEnTexto,
+	mostrarConectar,
+	mostrarSinDatos,
+} from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { aplanarDias, iniciarSesion, obtenerCalendario, recuperarSesion } from './github';
 import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
@@ -15,19 +22,30 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
-		vscode.window.showInformationMessage('Revisando...');
-
 		const sesion = await recuperarSesion();
 		if (!sesion) {
-			console.log('Daily Push: conecta con GitHub para consultar tus contribuciones.');
+			// Sin await: el comando no debe quedarse esperando a que respondas el aviso
+			vscode.window
+				.showWarningMessage('Daily Push: conecta con GitHub para ver tu racha.', 'Conectar')
+				.then((opcion) => {
+					if (opcion === 'Conectar') {
+						vscode.commands.executeCommand('dailyPush.conectar');
+					}
+				});
 			return;
 		}
 
 		try {
 			const mapa = mapaDeDias(aplanarDias(await obtenerCalendario(sesion.accessToken)));
-			actualizarBarra(barra, calcularRacha(mapa), contribucionesHoy(mapa));
+			const racha = calcularRacha(mapa);
+			const hoy = contribucionesHoy(mapa);
+			actualizarBarra(barra, racha, hoy);
+			vscode.window.showInformationMessage(
+				`Daily Push: racha de ${diasEnTexto(racha)}. Hoy: ${contribucionesEnTexto(hoy)}.`
+			);
 		} catch (error) {
-			console.error('Daily Push:', error instanceof Error ? error.message : error);
+			const detalle = error instanceof Error ? error.message : String(error);
+			vscode.window.showErrorMessage(`Daily Push: ${detalle}`);
 		}
 	});
 
