@@ -15,7 +15,9 @@ export function activate(context: vscode.ExtensionContext) {
 	revisar(barra);
 
 	// Y vuelve a revisar cada pocos minutos, sin mostrar mensajes
-	const temporizador = iniciarTemporizador(() => revisar(barra), leerConfiguracion().intervaloMinutos);
+	const nuevoTemporizador = () =>
+		iniciarTemporizador(() => revisar(barra), leerConfiguracion().intervaloMinutos);
+	let temporizador = nuevoTemporizador();
 
 	// El id del comando debe coincidir con el declarado en package.json
 	const revisarAhora = vscode.commands.registerCommand('dailyPush.revisarAhora', async () => {
@@ -64,6 +66,12 @@ export function activate(context: vscode.ExtensionContext) {
 			return;
 		}
 
+		// El intervalo anterior sigue corriendo hasta que se reemplaza
+		if (evento.affectsConfiguration('dailyPush.intervaloMinutos')) {
+			temporizador.dispose();
+			temporizador = nuevoTemporizador();
+		}
+
 		const { horaRecordatorio, horaUltimoAviso, intervaloMinutos } = leerConfiguracion();
 		vscode.window.showInformationMessage(
 			`Daily Push: recordatorio a las ${horaRecordatorio}, último aviso a las ${horaUltimoAviso}, revisión cada ${intervaloMinutos} min.`
@@ -73,7 +81,8 @@ export function activate(context: vscode.ExtensionContext) {
 	// Lo guardado en subscriptions se libera cuando la extensión se desactiva
 	context.subscriptions.push(
 		barra,
-		temporizador,
+		// Libera el temporizador vigente, aunque se haya reemplazado
+		{ dispose: () => temporizador.dispose() },
 		revisarAhora,
 		conectar,
 		alCambiarSesion,
