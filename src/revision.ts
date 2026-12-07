@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { actualizarBarra, mostrarConectar, mostrarSinDatos } from './barraEstado';
+import { actualizarBarra, mostrarConectar, mostrarSinConexion, mostrarSinDatos } from './barraEstado';
 import { aplanarDias, obtenerCalendario, recuperarSesion, SemanaDeApi } from './github';
 import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
 
@@ -42,6 +42,7 @@ export async function revisar(
 	} catch (error) {
 		const mensaje = error instanceof Error ? error.message : String(error);
 		console.error('Daily Push:', mensaje);
+		mostrarSinConexion(barra, mensaje);
 		return { tipo: 'error', mensaje };
 	}
 }

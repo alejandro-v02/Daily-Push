@@ -34,6 +34,13 @@ export function mostrarConectar(barra: vscode.StatusBarItem): void {
 	barra.command = 'dailyPush.conectar';
 }
 
+/** No se pudo consultar GitHub: avisa en la barra sin interrumpir; el clic reintenta. */
+export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string): void {
+	barra.text = '$(cloud-offline) Racha';
+	barra.tooltip = `Daily Push: ${detalle}\nHaz clic para reintentar`;
+	barra.command = 'dailyPush.revisarAhora';
+}
+
 /** Muestra la racha actual y las contribuciones de hoy en la barra de estado. */
 export function actualizarBarra(barra: vscode.StatusBarItem, racha: number, hoy: number): void {
 	barra.text = `$(flame) ${diasEnTexto(racha)}`;
