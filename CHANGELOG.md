@@ -23,4 +23,5 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Cálculo de la racha y de las contribuciones de hoy; si hoy va en 0, se cuenta desde ayer.
 - Revisión automática al arrancar, cada `dailyPush.intervaloMinutos` y al cambiar la sesión.
 - Estado sin conexión en la barra y espera máxima de 15 segundos para GitHub.
+- Recordatorio nocturno y último aviso cuando no hay contribuciones, con opción de posponer 30 minutos y sin repetirse el mismo día.
 - `Revisar mi racha ahora` actualiza la barra con tu racha real y muestra un resumen, o explica por qué no pudo (sin sesión, sesión vencida, sin internet).

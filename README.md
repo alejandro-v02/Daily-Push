@@ -12,13 +12,13 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Inicio de sesión con GitHub mediante el login de VS Code.
 - Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
 - Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
+- Recordatorios por la noche si no tienes contribuciones, con opción de posponer.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Avisarte por la noche (día 12).
 - Revisar tus commits sin `push` (día 13).
 - Sugerirte ideas de commits reales (días 15 y 16).
 
@@ -83,6 +83,25 @@ La racha se revisa:
 
 Las revisiones automáticas no muestran mensajes: solo actualizan la barra. Si no se puede consultar GitHub (sin internet, sin respuesta en 15 segundos u otro error), la barra muestra `☁ Racha` con el detalle en el tooltip y se reintenta en la siguiente revisión o al hacer clic.
 
+## Recordatorios
+
+Si hoy no tienes contribuciones, Daily Push te avisa:
+
+| Aviso | Cuándo | Qué dice |
+| --- | --- | --- |
+| Recordatorio | Desde `dailyPush.horaRecordatorio` (20:00) | Te pregunta si hacemos un commit real |
+| Último aviso | Desde `dailyPush.horaUltimoAviso` (21:30) | Te dice cuántos días de racha están en juego |
+
+Los dos tienen los botones **Ideas para un commit** y **Posponer 30 min**. Por ahora el botón de ideas muestra una sugerencia breve; el selector completo llega en los días 15 y 16.
+
+- Cada aviso sale una sola vez al día, aunque reinicies VS Code.
+- Si abres VS Code después de la hora del último aviso, solo sale ese.
+- No se avisa sin sesión de GitHub ni sin conexión, porque no se sabe si ya hiciste un commit.
+- Los avisos se evalúan en cada revisión automática, así que pueden llegar hasta `dailyPush.intervaloMinutos` minutos después de la hora.
+- Solo funcionan mientras VS Code esté abierto.
+
+Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minutos adelante y `dailyPush.intervaloMinutos` en `1`. Hace falta que ese día todavía no tengas contribuciones.
+
 ## Configuración
 
 Abre los ajustes (`Ctrl+,`) y busca "Daily Push", o edita `settings.json`:
@@ -107,6 +126,7 @@ src/
 ├── racha.ts          Cálculo de la racha y de las contribuciones de hoy
 ├── revision.ts       Una revisión completa: sesión, consulta y barra
 ├── temporizador.ts   Repite la revisión cada pocos minutos
+├── avisos.ts         Recordatorios, posponer y último aviso
 ├── git.ts            Estado del Git local (en construcción)
 ├── ideas.ts          Ideas para un commit real (en construcción)
 └── test/             Pruebas que se ejecutan dentro de VS Code
