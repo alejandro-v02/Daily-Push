@@ -1,13 +1,18 @@
 import * as vscode from 'vscode';
+import { diasEnTexto } from './barraEstado';
 import { fechaLocal, yaPaso } from './tiempo';
 
 // Recordatorios de la noche cuando todavía no hay contribuciones.
 
-export type TipoAviso = 'primero';
+export type TipoAviso = 'primero' | 'ultimo';
 
-export interface Situacion {
-	hoy: number;
+export interface Horas {
 	horaRecordatorio: string;
+	horaUltimoAviso: string;
+}
+
+export interface Situacion extends Horas {
+	hoy: number;
 	ahora: Date;
 }
 
@@ -18,11 +23,31 @@ export function claveAviso(tipo: TipoAviso, ahora: Date): string {
 
 /** Qué aviso toca mostrar ahora, o `undefined` si no toca ninguno. */
 export function avisoPendiente(situacion: Situacion, mostrados: ReadonlySet<string>): TipoAviso | undefined {
-	const { hoy, horaRecordatorio, ahora } = situacion;
-	if (hoy > 0 || !yaPaso(horaRecordatorio, ahora)) {
+	const { hoy, horaRecordatorio, horaUltimoAviso, ahora } = situacion;
+	if (hoy > 0) {
 		return undefined;
 	}
-	return mostrados.has(claveAviso('primero', ahora)) ? undefined : 'primero';
+
+	// Si ya pasaron las dos horas (por ejemplo al abrir VS Code tarde) solo sale el último
+	let tipo: TipoAviso;
+	if (yaPaso(horaUltimoAviso, ahora)) {
+		tipo = 'ultimo';
+	} else if (yaPaso(horaRecordatorio, ahora)) {
+		tipo = 'primero';
+	} else {
+		return undefined;
+	}
+	return mostrados.has(claveAviso(tipo, ahora)) ? undefined : tipo;
+}
+
+/** Texto del aviso; el último es más directo y dice lo que está en juego. */
+export function mensajeAviso(tipo: TipoAviso, racha: number): string {
+	if (tipo === 'primero') {
+		return 'Daily Push: hoy todavía no tienes contribuciones en GitHub. ¿Hacemos un commit real?';
+	}
+	return racha > 0
+		? `Daily Push: último aviso. Si no haces un commit hoy, pierdes tu racha de ${diasEnTexto(racha)}.`
+		: 'Daily Push: último aviso. El día se acaba y sigues sin contribuciones.';
 }
 
 const IDEAS = 'Ideas para un commit';
@@ -50,23 +75,20 @@ export class Avisos {
 	}
 
 	/** Muestra el aviso que corresponda. No espera la respuesta del usuario. */
-	evaluar(hoy: number, config: { horaRecordatorio: string }): void {
+	evaluar({ racha, hoy }: { racha: number; hoy: number }, config: Horas): void {
 		const ahora = this.reloj();
 		if (ahora.getTime() < this.pospuestoHasta) {
 			return;
 		}
-		const tipo = avisoPendiente({ hoy, horaRecordatorio: config.horaRecordatorio, ahora }, this.mostrados);
+		const { horaRecordatorio, horaUltimoAviso } = config;
+		const tipo = avisoPendiente({ hoy, horaRecordatorio, horaUltimoAviso, ahora }, this.mostrados);
 		if (!tipo) {
 			return;
 		}
 		const clave = claveAviso(tipo, ahora);
 		this.mostrados.add(clave);
 
-		this.preguntar(
-			'Daily Push: hoy todavía no tienes contribuciones en GitHub. ¿Hacemos un commit real?',
-			IDEAS,
-			POSPONER
-		).then((opcion) => {
+		this.preguntar(mensajeAviso(tipo, racha), IDEAS, POSPONER).then((opcion) => {
 			if (opcion === POSPONER) {
 				// Cuenta desde que respondes, y el aviso vuelve a quedar pendiente
 				this.pospuestoHasta = this.reloj().getTime() + ESPERA_AL_POSPONER_MS;
