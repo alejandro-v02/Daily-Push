@@ -12,7 +12,8 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const barra = crearBarraEstado();
 
-	const avisos = new Avisos();
+	// globalState conserva qué avisos ya salieron aunque se reinicie VS Code
+	const avisos = new Avisos({ memoria: context.globalState });
 
 	// Revisión automática: actualiza la barra y, si hay datos, evalúa los recordatorios.
 	// Sin sesión o sin conexión no se avisa, porque no se sabe si ya hiciste un commit.

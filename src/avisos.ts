@@ -54,45 +54,83 @@ const IDEAS = 'Ideas para un commit';
 const POSPONER = 'Posponer 30 min';
 const ESPERA_AL_POSPONER_MS = 30 * 60_000;
 
+/** Dónde se guarda el estado; `context.globalState` de VS Code cumple esta forma. */
+export interface Memoria {
+	get<T>(clave: string): T | undefined;
+	update(clave: string, valor: unknown): Thenable<void>;
+}
+
+/** Memoria que se pierde al cerrar: se usa cuando no se indica otra. */
+function memoriaTemporal(): Memoria {
+	const datos = new Map<string, unknown>();
+	return {
+		get: <T>(clave: string) => datos.get(clave) as T | undefined,
+		update: async (clave, valor) => {
+			datos.set(clave, valor);
+		},
+	};
+}
+
+interface Guardado {
+	/** Claves de los avisos que ya salieron hoy. */
+	mostrados: string[];
+	/** Mientras no llegue este momento (ms) no se avisa nada. */
+	pospuestoHasta: number;
+}
+
+const CLAVE_GUARDADO = 'dailyPush.avisos';
+
 /** Lo que `Avisos` necesita del exterior; las pruebas lo reemplazan. */
 export interface OpcionesAvisos {
 	preguntar?: (mensaje: string, ...botones: string[]) => Thenable<string | undefined>;
 	reloj?: () => Date;
+	memoria?: Memoria;
 }
 
 /** Muestra los recordatorios y recuerda cuáles ya salieron para no repetirlos. */
 export class Avisos {
-	private readonly mostrados = new Set<string>();
 	private readonly preguntar: NonNullable<OpcionesAvisos['preguntar']>;
 	private readonly reloj: () => Date;
-	/** Mientras no llegue este momento no se avisa nada. */
-	private pospuestoHasta = 0;
+	private readonly memoria: Memoria;
 
 	constructor(opciones: OpcionesAvisos = {}) {
 		this.preguntar =
 			opciones.preguntar ?? ((mensaje, ...botones) => vscode.window.showWarningMessage(mensaje, ...botones));
 		this.reloj = opciones.reloj ?? (() => new Date());
+		this.memoria = opciones.memoria ?? memoriaTemporal();
+	}
+
+	private leer(): Guardado {
+		return this.memoria.get<Guardado>(CLAVE_GUARDADO) ?? { mostrados: [], pospuestoHasta: 0 };
 	}
 
 	/** Muestra el aviso que corresponda. No espera la respuesta del usuario. */
 	evaluar({ racha, hoy }: { racha: number; hoy: number }, config: Horas): void {
 		const ahora = this.reloj();
-		if (ahora.getTime() < this.pospuestoHasta) {
+		const guardado = this.leer();
+		if (ahora.getTime() < guardado.pospuestoHasta) {
 			return;
 		}
 		const { horaRecordatorio, horaUltimoAviso } = config;
-		const tipo = avisoPendiente({ hoy, horaRecordatorio, horaUltimoAviso, ahora }, this.mostrados);
+		const tipo = avisoPendiente(
+			{ hoy, horaRecordatorio, horaUltimoAviso, ahora },
+			new Set(guardado.mostrados)
+		);
 		if (!tipo) {
 			return;
 		}
 		const clave = claveAviso(tipo, ahora);
-		this.mostrados.add(clave);
+		// Solo se conservan las claves de hoy para que la lista no crezca sin fin
+		const deHoy = guardado.mostrados.filter((c) => c.startsWith(fechaLocal(ahora)));
+		this.memoria.update(CLAVE_GUARDADO, { ...guardado, mostrados: [...deHoy, clave] });
 
 		this.preguntar(mensajeAviso(tipo, racha), IDEAS, POSPONER).then((opcion) => {
 			if (opcion === POSPONER) {
 				// Cuenta desde que respondes, y el aviso vuelve a quedar pendiente
-				this.pospuestoHasta = this.reloj().getTime() + ESPERA_AL_POSPONER_MS;
-				this.mostrados.delete(clave);
+				this.memoria.update(CLAVE_GUARDADO, {
+					mostrados: this.leer().mostrados.filter((c) => c !== clave),
+					pospuestoHasta: this.reloj().getTime() + ESPERA_AL_POSPONER_MS,
+				});
 			} else if (opcion === IDEAS) {
 				// El selector de ideas llega en los días 15 y 16
 				vscode.window.showInformationMessage(
