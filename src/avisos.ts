@@ -1,3 +1,4 @@
+import * as vscode from 'vscode';
 import { fechaLocal, yaPaso } from './tiempo';
 
 // Recordatorios de la noche cuando todavía no hay contribuciones.
@@ -22,4 +23,47 @@ export function avisoPendiente(situacion: Situacion, mostrados: ReadonlySet<stri
 		return undefined;
 	}
 	return mostrados.has(claveAviso('primero', ahora)) ? undefined : 'primero';
+}
+
+const IDEAS = 'Ideas para un commit';
+
+/** Lo que `Avisos` necesita del exterior; las pruebas lo reemplazan. */
+export interface OpcionesAvisos {
+	preguntar?: (mensaje: string, ...botones: string[]) => Thenable<string | undefined>;
+	reloj?: () => Date;
+}
+
+/** Muestra los recordatorios y recuerda cuáles ya salieron para no repetirlos. */
+export class Avisos {
+	private readonly mostrados = new Set<string>();
+	private readonly preguntar: NonNullable<OpcionesAvisos['preguntar']>;
+	private readonly reloj: () => Date;
+
+	constructor(opciones: OpcionesAvisos = {}) {
+		this.preguntar =
+			opciones.preguntar ?? ((mensaje, ...botones) => vscode.window.showWarningMessage(mensaje, ...botones));
+		this.reloj = opciones.reloj ?? (() => new Date());
+	}
+
+	/** Muestra el aviso que corresponda. No espera la respuesta del usuario. */
+	evaluar(hoy: number, config: { horaRecordatorio: string }): void {
+		const ahora = this.reloj();
+		const tipo = avisoPendiente({ hoy, horaRecordatorio: config.horaRecordatorio, ahora }, this.mostrados);
+		if (!tipo) {
+			return;
+		}
+		this.mostrados.add(claveAviso(tipo, ahora));
+
+		this.preguntar(
+			'Daily Push: hoy todavía no tienes contribuciones en GitHub. ¿Hacemos un commit real?',
+			IDEAS
+		).then((opcion) => {
+			if (opcion === IDEAS) {
+				// El selector de ideas llega en los días 15 y 16
+				vscode.window.showInformationMessage(
+					'Daily Push: prueba mejorar el README, documentar una función o escribir un test pequeño.'
+				);
+			}
+		});
+	}
 }

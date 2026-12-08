@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { Avisos } from './avisos';
 import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion } from './github';
@@ -11,12 +12,23 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const barra = crearBarraEstado();
 
-	// Revisa al arrancar; usa una sesión que ya exista y nunca abre el login por su cuenta
-	revisar(barra);
+	const avisos = new Avisos();
 
-	// Y vuelve a revisar cada pocos minutos, sin mostrar mensajes
+	// Revisión automática: actualiza la barra y, si hay datos, evalúa los recordatorios.
+	// Sin sesión o sin conexión no se avisa, porque no se sabe si ya hiciste un commit.
+	const revisarYAvisar = async () => {
+		const resultado = await revisar(barra);
+		if (resultado.tipo === 'ok') {
+			avisos.evaluar(resultado.hoy, leerConfiguracion());
+		}
+	};
+
+	// Revisa al arrancar; usa una sesión que ya exista y nunca abre el login por su cuenta
+	revisarYAvisar();
+
+	// Y vuelve a revisar cada pocos minutos
 	const nuevoTemporizador = () =>
-		iniciarTemporizador(() => revisar(barra), leerConfiguracion().intervaloMinutos);
+		iniciarTemporizador(revisarYAvisar, leerConfiguracion().intervaloMinutos);
 	let temporizador = nuevoTemporizador();
 
 	// El id del comando debe coincidir con el declarado en package.json
@@ -56,7 +68,7 @@ export function activate(context: vscode.ExtensionContext) {
 	// Si el usuario abre o cierra sesión de GitHub (por ejemplo desde el menú de cuentas), vuelve a revisar
 	const alCambiarSesion = vscode.authentication.onDidChangeSessions((evento) => {
 		if (evento.provider.id === 'github') {
-			revisar(barra);
+			revisarYAvisar();
 		}
 	});
 
