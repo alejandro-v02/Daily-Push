@@ -1,5 +1,6 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
+import { SIN_PENDIENTES } from '../git';
 import type { SemanaDeApi } from '../github';
 import { Dependencias, revisar } from '../revision';
 import { fechaLocal } from '../tiempo';
@@ -27,9 +28,10 @@ suite('Revisión de la racha', () => {
 		const resultado = await revisar(barra, {
 			recuperarSesion: async () => SESION,
 			obtenerCalendario: async () => calendario(2),
+			leerEstadoGit: async () => SIN_PENDIENTES,
 		});
 
-		assert.deepStrictEqual(resultado, { tipo: 'ok', racha: 1, hoy: 2 });
+		assert.deepStrictEqual(resultado, { tipo: 'ok', racha: 1, hoy: 2, git: SIN_PENDIENTES });
 		assert.strictEqual(barra.text, '$(flame) 1 día');
 	});
 
@@ -81,7 +83,7 @@ suite('Revisión de la racha', () => {
 
 	test('una respuesta tardía no pisa a una revisión más reciente', async () => {
 		let responder: (semanas: SemanaDeApi[]) => void = () => {};
-		const lenta: Dependencias = {
+		const lenta: Partial<Dependencias> = {
 			recuperarSesion: async () => SESION,
 			obtenerCalendario: () => new Promise((resolver) => (responder = resolver)),
 		};

@@ -20,7 +20,7 @@ export function activate(context: vscode.ExtensionContext) {
 	const revisarYAvisar = async () => {
 		const resultado = await revisar(barra);
 		if (resultado.tipo === 'ok') {
-			avisos.evaluar(resultado, leerConfiguracion());
+			avisos.evaluar(resultado, leerConfiguracion(), resultado.git);
 		}
 	};
 

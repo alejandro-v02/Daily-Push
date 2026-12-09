@@ -59,6 +59,18 @@ export function resumirEstado(api: ApiGit | undefined): EstadoGit {
 	return { sinPush, sinCommit };
 }
 
+/** Frases cortas de lo pendiente, como "2 commits sin push". Vacía si no hay nada. */
+export function describirPendientes(estado: EstadoGit): string[] {
+	const partes: string[] = [];
+	if (estado.sinPush > 0) {
+		partes.push(`${estado.sinPush} ${estado.sinPush === 1 ? 'commit' : 'commits'} sin push`);
+	}
+	if (estado.sinCommit > 0) {
+		partes.push(`${estado.sinCommit} ${estado.sinCommit === 1 ? 'cambio' : 'cambios'} sin commitear`);
+	}
+	return partes;
+}
+
 /** Lee el estado de Git ahora mismo. Nunca lanza errores: si Git no responde, no hay pendientes. */
 export async function leerEstadoGit(): Promise<EstadoGit> {
 	try {

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { diasEnTexto } from './barraEstado';
+import { describirPendientes, EstadoGit, SIN_PENDIENTES } from './git';
 import { fechaLocal, yaPaso } from './tiempo';
 
 // Recordatorios de la noche cuando todavía no hay contribuciones.
@@ -40,14 +41,22 @@ export function avisoPendiente(situacion: Situacion, mostrados: ReadonlySet<stri
 	return mostrados.has(claveAviso(tipo, ahora)) ? undefined : tipo;
 }
 
-/** Texto del aviso; el último es más directo y dice lo que está en juego. */
-export function mensajeAviso(tipo: TipoAviso, racha: number): string {
+/**
+ * Texto del aviso. El último es más directo y dice lo que está en juego.
+ * Si hay algo pendiente en Git, lo menciona para que sepas por dónde empezar.
+ */
+export function mensajeAviso(tipo: TipoAviso, racha: number, git: EstadoGit = SIN_PENDIENTES): string {
+	const pendientes = describirPendientes(git);
+	const detalle = pendientes.length > 0 ? ` Tienes ${pendientes.join(' y ')}.` : '';
+
 	if (tipo === 'primero') {
-		return 'Daily Push: hoy todavía no tienes contribuciones en GitHub. ¿Hacemos un commit real?';
+		return `Daily Push: hoy todavía no tienes contribuciones en GitHub.${detalle || ' ¿Hacemos un commit real?'}`;
 	}
-	return racha > 0
-		? `Daily Push: último aviso. Si no haces un commit hoy, pierdes tu racha de ${diasEnTexto(racha)}.`
-		: 'Daily Push: último aviso. El día se acaba y sigues sin contribuciones.';
+	const enJuego =
+		racha > 0
+			? `Si no haces un commit hoy, pierdes tu racha de ${diasEnTexto(racha)}.`
+			: 'El día se acaba y sigues sin contribuciones.';
+	return `Daily Push: último aviso. ${enJuego}${detalle}`;
 }
 
 const IDEAS = 'Ideas para un commit';
@@ -105,7 +114,11 @@ export class Avisos {
 	}
 
 	/** Muestra el aviso que corresponda. No espera la respuesta del usuario. */
-	evaluar({ racha, hoy }: { racha: number; hoy: number }, config: Horas): void {
+	evaluar(
+		{ racha, hoy }: { racha: number; hoy: number },
+		config: Horas,
+		git: EstadoGit = SIN_PENDIENTES
+	): void {
 		const ahora = this.reloj();
 		const guardado = this.leer();
 		if (ahora.getTime() < guardado.pospuestoHasta) {
@@ -124,7 +137,7 @@ export class Avisos {
 		const deHoy = guardado.mostrados.filter((c) => c.startsWith(fechaLocal(ahora)));
 		this.memoria.update(CLAVE_GUARDADO, { ...guardado, mostrados: [...deHoy, clave] });
 
-		this.preguntar(mensajeAviso(tipo, racha), IDEAS, POSPONER).then((opcion) => {
+		this.preguntar(mensajeAviso(tipo, racha, git), IDEAS, POSPONER).then((opcion) => {
 			if (opcion === POSPONER) {
 				// Cuenta desde que respondes, y el aviso vuelve a quedar pendiente
 				this.memoria.update(CLAVE_GUARDADO, {

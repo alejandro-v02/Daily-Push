@@ -1,20 +1,22 @@
 import * as vscode from 'vscode';
 import { actualizarBarra, mostrarConectar, mostrarSinConexion, mostrarSinDatos } from './barraEstado';
+import { EstadoGit, leerEstadoGit } from './git';
 import { aplanarDias, obtenerCalendario, recuperarSesion, SemanaDeApi } from './github';
 import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
 
 export type ResultadoRevision =
 	| { tipo: 'sin-sesion' }
-	| { tipo: 'ok'; racha: number; hoy: number }
+	| { tipo: 'ok'; racha: number; hoy: number; git: EstadoGit }
 	| { tipo: 'error'; mensaje: string };
 
 /** Lo que `revisar` necesita del exterior; las pruebas lo reemplazan por versiones simuladas. */
 export interface Dependencias {
 	recuperarSesion: () => Thenable<{ accessToken: string } | undefined>;
 	obtenerCalendario: (token: string) => Promise<SemanaDeApi[]>;
+	leerEstadoGit: () => Promise<EstadoGit>;
 }
 
-const REALES: Dependencias = { recuperarSesion, obtenerCalendario };
+const REALES: Dependencias = { recuperarSesion, obtenerCalendario, leerEstadoGit };
 
 // Número de la última revisión empezada en cada barra
 const turnos = new WeakMap<vscode.StatusBarItem, number>();
@@ -28,8 +30,9 @@ const turnos = new WeakMap<vscode.StatusBarItem, number>();
  */
 export async function revisar(
 	barra: vscode.StatusBarItem,
-	dependencias: Dependencias = REALES
+	cambios: Partial<Dependencias> = {}
 ): Promise<ResultadoRevision> {
+	const dependencias = { ...REALES, ...cambios };
 	const turno = (turnos.get(barra) ?? 0) + 1;
 	turnos.set(barra, turno);
 	const vigente = () => turnos.get(barra) === turno;
@@ -49,10 +52,11 @@ export async function revisar(
 		const mapa = mapaDeDias(aplanarDias(await dependencias.obtenerCalendario(sesion.accessToken)));
 		const racha = calcularRacha(mapa);
 		const hoy = contribucionesHoy(mapa);
+		const git = await dependencias.leerEstadoGit();
 		if (vigente()) {
 			actualizarBarra(barra, racha, hoy);
 		}
-		return { tipo: 'ok', racha, hoy };
+		return { tipo: 'ok', racha, hoy, git };
 	} catch (error) {
 		const mensaje = error instanceof Error ? error.message : String(error);
 		console.error('Daily Push:', mensaje);
