@@ -60,7 +60,17 @@ export function mensajeAviso(tipo: TipoAviso, racha: number, git: EstadoGit = SI
 }
 
 const IDEAS = 'Ideas para un commit';
+const HACER_PUSH = 'Hacer push';
+const VER_CAMBIOS = 'Ver cambios';
 const POSPONER = 'Posponer 30 min';
+
+/** El botón más útil según lo que haya pendiente: subir lo ya commiteado va primero. */
+export function botonPrincipal(git: EstadoGit): string {
+	if (git.sinPush > 0) {
+		return HACER_PUSH;
+	}
+	return git.sinCommit > 0 ? VER_CAMBIOS : IDEAS;
+}
 const ESPERA_AL_POSPONER_MS = 30 * 60_000;
 
 /** Dónde se guarda el estado; `context.globalState` de VS Code cumple esta forma. */
@@ -92,6 +102,8 @@ const CLAVE_GUARDADO = 'dailyPush.avisos';
 /** Lo que `Avisos` necesita del exterior; las pruebas lo reemplazan. */
 export interface OpcionesAvisos {
 	preguntar?: (mensaje: string, ...botones: string[]) => Thenable<string | undefined>;
+	/** Ejecuta un comando de VS Code (git.push, workbench.view.scm...). */
+	ejecutar?: (comando: string) => Thenable<unknown>;
 	reloj?: () => Date;
 	memoria?: Memoria;
 }
@@ -99,12 +111,14 @@ export interface OpcionesAvisos {
 /** Muestra los recordatorios y recuerda cuáles ya salieron para no repetirlos. */
 export class Avisos {
 	private readonly preguntar: NonNullable<OpcionesAvisos['preguntar']>;
+	private readonly ejecutar: NonNullable<OpcionesAvisos['ejecutar']>;
 	private readonly reloj: () => Date;
 	private readonly memoria: Memoria;
 
 	constructor(opciones: OpcionesAvisos = {}) {
 		this.preguntar =
 			opciones.preguntar ?? ((mensaje, ...botones) => vscode.window.showWarningMessage(mensaje, ...botones));
+		this.ejecutar = opciones.ejecutar ?? ((comando) => vscode.commands.executeCommand(comando));
 		this.reloj = opciones.reloj ?? (() => new Date());
 		this.memoria = opciones.memoria ?? memoriaTemporal();
 	}
@@ -137,8 +151,12 @@ export class Avisos {
 		const deHoy = guardado.mostrados.filter((c) => c.startsWith(fechaLocal(ahora)));
 		this.memoria.update(CLAVE_GUARDADO, { ...guardado, mostrados: [...deHoy, clave] });
 
-		this.preguntar(mensajeAviso(tipo, racha, git), IDEAS, POSPONER).then((opcion) => {
-			if (opcion === POSPONER) {
+		this.preguntar(mensajeAviso(tipo, racha, git), botonPrincipal(git), POSPONER).then((opcion) => {
+			if (opcion === HACER_PUSH) {
+				this.ejecutar('git.push');
+			} else if (opcion === VER_CAMBIOS) {
+				this.ejecutar('workbench.view.scm');
+			} else if (opcion === POSPONER) {
 				// Cuenta desde que respondes, y el aviso vuelve a quedar pendiente
 				this.memoria.update(CLAVE_GUARDADO, {
 					mostrados: this.leer().mostrados.filter((c) => c !== clave),
