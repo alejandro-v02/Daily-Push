@@ -61,6 +61,7 @@ export function mensajeAviso(tipo: TipoAviso, racha: number, git: EstadoGit = SI
 
 const IDEAS = 'Ideas para un commit';
 const HACER_PUSH = 'Hacer push';
+const PUBLICAR_RAMA = 'Publicar rama';
 const VER_CAMBIOS = 'Ver cambios';
 const POSPONER = 'Posponer 30 min';
 
@@ -68,6 +69,9 @@ const POSPONER = 'Posponer 30 min';
 export function botonPrincipal(git: EstadoGit): string {
 	if (git.sinPush > 0) {
 		return HACER_PUSH;
+	}
+	if (git.ramasSinPublicar.length > 0) {
+		return PUBLICAR_RAMA;
 	}
 	return git.sinCommit > 0 ? VER_CAMBIOS : IDEAS;
 }
@@ -159,6 +163,8 @@ export class Avisos {
 			if (opcion === HACER_PUSH) {
 				// Si el push falla, VS Code ya muestra su propio error: no se vuelve a revisar
 				this.ejecutar('git.push').then(() => this.despuesDePush(), () => {});
+			} else if (opcion === PUBLICAR_RAMA) {
+				this.ejecutar('git.publish').then(() => this.despuesDePush(), () => {});
 			} else if (opcion === VER_CAMBIOS) {
 				this.ejecutar('workbench.view.scm');
 			} else if (opcion === POSPONER) {
