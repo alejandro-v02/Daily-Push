@@ -104,6 +104,8 @@ export interface OpcionesAvisos {
 	preguntar?: (mensaje: string, ...botones: string[]) => Thenable<string | undefined>;
 	/** Ejecuta un comando de VS Code (git.push, workbench.view.scm...). */
 	ejecutar?: (comando: string) => Thenable<unknown>;
+	/** Se llama cuando el push que pediste desde el aviso terminó bien. */
+	despuesDePush?: () => void;
 	reloj?: () => Date;
 	memoria?: Memoria;
 }
@@ -112,6 +114,7 @@ export interface OpcionesAvisos {
 export class Avisos {
 	private readonly preguntar: NonNullable<OpcionesAvisos['preguntar']>;
 	private readonly ejecutar: NonNullable<OpcionesAvisos['ejecutar']>;
+	private readonly despuesDePush: () => void;
 	private readonly reloj: () => Date;
 	private readonly memoria: Memoria;
 
@@ -119,6 +122,7 @@ export class Avisos {
 		this.preguntar =
 			opciones.preguntar ?? ((mensaje, ...botones) => vscode.window.showWarningMessage(mensaje, ...botones));
 		this.ejecutar = opciones.ejecutar ?? ((comando) => vscode.commands.executeCommand(comando));
+		this.despuesDePush = opciones.despuesDePush ?? (() => {});
 		this.reloj = opciones.reloj ?? (() => new Date());
 		this.memoria = opciones.memoria ?? memoriaTemporal();
 	}
@@ -153,7 +157,8 @@ export class Avisos {
 
 		this.preguntar(mensajeAviso(tipo, racha, git), botonPrincipal(git), POSPONER).then((opcion) => {
 			if (opcion === HACER_PUSH) {
-				this.ejecutar('git.push');
+				// Si el push falla, VS Code ya muestra su propio error: no se vuelve a revisar
+				this.ejecutar('git.push').then(() => this.despuesDePush(), () => {});
 			} else if (opcion === VER_CAMBIOS) {
 				this.ejecutar('workbench.view.scm');
 			} else if (opcion === POSPONER) {

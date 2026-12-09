@@ -12,9 +12,6 @@ export function activate(context: vscode.ExtensionContext) {
 
 	const barra = crearBarraEstado();
 
-	// globalState conserva qué avisos ya salieron aunque se reinicie VS Code
-	const avisos = new Avisos({ memoria: context.globalState });
-
 	// Revisión automática: actualiza la barra y, si hay datos, evalúa los recordatorios.
 	// Sin sesión o sin conexión no se avisa, porque no se sabe si ya hiciste un commit.
 	const revisarYAvisar = async () => {
@@ -23,6 +20,18 @@ export function activate(context: vscode.ExtensionContext) {
 			avisos.evaluar(resultado, leerConfiguracion(), resultado.git);
 		}
 	};
+
+	// Tras un push hecho desde el aviso, GitHub tarda unos segundos en reflejarlo en el calendario
+	let revisionTrasPush: ReturnType<typeof setTimeout> | undefined;
+
+	// globalState conserva qué avisos ya salieron aunque se reinicie VS Code
+	const avisos = new Avisos({
+		memoria: context.globalState,
+		despuesDePush: () => {
+			clearTimeout(revisionTrasPush);
+			revisionTrasPush = setTimeout(revisarYAvisar, 5_000);
+		},
+	});
 
 	// Revisa al arrancar; usa una sesión que ya exista y nunca abre el login por su cuenta
 	revisarYAvisar();
@@ -96,6 +105,7 @@ export function activate(context: vscode.ExtensionContext) {
 		barra,
 		// Libera el temporizador vigente, aunque se haya reemplazado
 		{ dispose: () => temporizador.dispose() },
+		{ dispose: () => clearTimeout(revisionTrasPush) },
 		revisarAhora,
 		conectar,
 		alCambiarSesion,
