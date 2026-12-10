@@ -31,7 +31,13 @@ suite('Revisión de la racha', () => {
 			leerEstadoGit: async () => SIN_PENDIENTES,
 		});
 
-		assert.deepStrictEqual(resultado, { tipo: 'ok', racha: 1, hoy: 2, git: SIN_PENDIENTES });
+		assert.deepStrictEqual(resultado, {
+			tipo: 'ok',
+			racha: 1,
+			hoy: 2,
+			git: SIN_PENDIENTES,
+			vigente: true,
+		});
 		assert.strictEqual(barra.text, '$(flame) 1 día');
 	});
 

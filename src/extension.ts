@@ -14,9 +14,10 @@ export function activate(context: vscode.ExtensionContext) {
 
 	// Revisión automática: actualiza la barra y, si hay datos, evalúa los recordatorios.
 	// Sin sesión o sin conexión no se avisa, porque no se sabe si ya hiciste un commit.
+	// Tampoco con una revisión superada por otra más reciente: sus datos pueden estar viejos.
 	const revisarYAvisar = async () => {
 		const resultado = await revisar(barra);
-		if (resultado.tipo === 'ok') {
+		if (resultado.tipo === 'ok' && resultado.vigente) {
 			avisos.evaluar(resultado, leerConfiguracion(), resultado.git);
 		}
 	};

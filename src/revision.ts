@@ -6,7 +6,8 @@ import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
 
 export type ResultadoRevision =
 	| { tipo: 'sin-sesion' }
-	| { tipo: 'ok'; racha: number; hoy: number; git: EstadoGit }
+	/** `vigente` es falso si mientras tanto empezó otra revisión más reciente: sus datos ya son viejos. */
+	| { tipo: 'ok'; racha: number; hoy: number; git: EstadoGit; vigente: boolean }
 	| { tipo: 'error'; mensaje: string };
 
 /** Lo que `revisar` necesita del exterior; las pruebas lo reemplazan por versiones simuladas. */
@@ -53,10 +54,11 @@ export async function revisar(
 		const racha = calcularRacha(mapa);
 		const hoy = contribucionesHoy(mapa);
 		const git = await dependencias.leerEstadoGit();
-		if (vigente()) {
+		const esVigente = vigente();
+		if (esVigente) {
 			actualizarBarra(barra, racha, hoy, git);
 		}
-		return { tipo: 'ok', racha, hoy, git };
+		return { tipo: 'ok', racha, hoy, git, vigente: esVigente };
 	} catch (error) {
 		const mensaje = error instanceof Error ? error.message : String(error);
 		console.error('Daily Push:', mensaje);
