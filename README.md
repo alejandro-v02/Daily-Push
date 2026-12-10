@@ -66,6 +66,17 @@ Límites a tener en cuenta:
 - GitHub entrega el calendario de **un año**, así que una racha más larga se muestra recortada.
 - GitHub decide en qué día cuenta cada contribución según su propia zona horaria, así que cerca de la medianoche el número puede variar.
 
+### Si tu racha no coincide con tu perfil
+
+Daily Push muestra lo mismo que el calendario de tu perfil de GitHub, así que si el número te parece raro, casi siempre es una de estas reglas de GitHub:
+
+- **Zona horaria del commit:** cada commit cuenta en el día de la fecha con la que se creó (con su propia zona horaria), no en el día UTC ni en el de tu reloj al hacer `push`. Se comprobó contra el calendario público de un perfil real.
+- **Contribuciones privadas:** los commits en repositorios privados solo suman si activas *Include private contributions on my profile* en tu perfil de GitHub.
+- **Rama por defecto:** solo cuentan los commits que están en la rama por defecto del repositorio (o en `gh-pages`). Un `push` a otra rama no suma hasta que se fusiona.
+- **Correo del commit:** el correo con el que haces el commit debe estar asociado a tu cuenta de GitHub. Si no, el commit no suma aunque esté subido.
+- **Forks:** los commits en un fork no cuentan hasta que se fusionan en el repositorio original.
+- **Un año de historial:** el calendario solo abarca el último año, así que una racha más larga se corta.
+
 ## Barra de estado
 
 Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?` (o `Conectar racha` si no hay sesión de GitHub). Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
@@ -116,6 +127,8 @@ Límites a tener en cuenta:
 - No se avisa sin sesión de GitHub ni sin conexión, porque no se sabe si ya hiciste un commit.
 - Los avisos se evalúan en cada revisión automática, así que pueden llegar hasta `dailyPush.intervaloMinutos` minutos después de la hora.
 - Solo funcionan mientras VS Code esté abierto.
+- Si una revisión se queda atrás porque llegó otra más reciente, su resultado se descarta y no dispara avisos.
+- Al arrancar, Daily Push espera hasta 5 segundos a que Git termine de cargar para no creer que no tienes nada pendiente.
 
 Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minutos adelante y `dailyPush.intervaloMinutos` en `1`. Hace falta que ese día todavía no tengas contribuciones.
 

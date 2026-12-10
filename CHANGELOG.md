@@ -28,3 +28,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Los avisos mencionan lo pendiente y ofrecen **Hacer push**, **Publicar rama** o **Ver cambios**; tras un push se vuelve a revisar la racha.
 - El tooltip de la barra de estado muestra lo pendiente en Git.
 - `Revisar mi racha ahora` actualiza la barra con tu racha real y muestra un resumen, o explica por qué no pudo (sin sesión, sesión vencida, sin internet).
+- Sección del README "Si tu racha no coincide con tu perfil" con las reglas de GitHub que explican las diferencias.
+
+### Corregido
+
+- Al arrancar, la extensión espera (hasta 5 segundos) a que Git termine de cargar antes de leer su estado, para no mostrar "nada pendiente" por error.
+- Una revisión superada por otra más reciente ya no dispara recordatorios con datos viejos.
