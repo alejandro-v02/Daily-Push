@@ -103,8 +103,10 @@ suite('Revisión de la racha', () => {
 			obtenerCalendario: async () => calendario(1),
 		});
 		responder(calendario(5));
-		await primera;
+		const resultadoAntiguo = await primera;
 
 		assert.strictEqual(barra.text, '$(github) Conectar racha');
+		// Quien reciba este resultado sabe que ya está desactualizado (no debe disparar avisos)
+		assert.ok(resultadoAntiguo.tipo === 'ok' && resultadoAntiguo.vigente === false);
 	});
 });
