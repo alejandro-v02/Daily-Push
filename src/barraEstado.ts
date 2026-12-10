@@ -1,4 +1,5 @@
 import * as vscode from 'vscode';
+import { describirPendientes, EstadoGit, SIN_PENDIENTES } from './git';
 
 /** Devuelve "1 día" o "12 días" según la cantidad. */
 export function diasEnTexto(cantidad: number): string {
@@ -41,12 +42,23 @@ export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string)
 	barra.command = 'dailyPush.revisarAhora';
 }
 
-/** Muestra la racha actual y las contribuciones de hoy en la barra de estado. */
-export function actualizarBarra(barra: vscode.StatusBarItem, racha: number, hoy: number): void {
+/**
+ * Muestra la racha actual y las contribuciones de hoy en la barra de estado.
+ * Si se indica el estado de Git, el tooltip agrega lo que tienes pendiente.
+ */
+export function actualizarBarra(
+	barra: vscode.StatusBarItem,
+	racha: number,
+	hoy: number,
+	git: EstadoGit = SIN_PENDIENTES
+): void {
+	const pendientes = describirPendientes(git);
+
 	barra.text = `$(flame) ${diasEnTexto(racha)}`;
 	barra.tooltip = [
 		`Racha: ${diasEnTexto(racha)}`,
 		`Hoy: ${contribucionesEnTexto(hoy)}`,
+		...(pendientes.length > 0 ? [`Git: ${pendientes.join(', ')}`] : []),
 		'Haz clic para revisar ahora',
 	].join('\n');
 }

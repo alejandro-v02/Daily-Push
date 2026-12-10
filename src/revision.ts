@@ -54,7 +54,7 @@ export async function revisar(
 		const hoy = contribucionesHoy(mapa);
 		const git = await dependencias.leerEstadoGit();
 		if (vigente()) {
-			actualizarBarra(barra, racha, hoy);
+			actualizarBarra(barra, racha, hoy, git);
 		}
 		return { tipo: 'ok', racha, hoy, git };
 	} catch (error) {
