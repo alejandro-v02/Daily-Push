@@ -28,10 +28,15 @@ export interface RepositorioGit {
 		workingTreeChanges: CambioGit[];
 		mergeChanges: CambioGit[];
 	};
+	/** Pide a Git que actualice el estado del repositorio. */
+	status?(): Promise<void>;
 }
 
 export interface ApiGit {
 	repositories: RepositorioGit[];
+	/** Durante el arranque de VS Code vale "uninitialized" mientras Git busca los repositorios. */
+	state?: 'uninitialized' | 'initialized';
+	onDidChangeState?: (escuchador: (estado: 'uninitialized' | 'initialized') => void) => { dispose(): void };
 }
 
 interface ExtensionGit {
@@ -94,10 +99,58 @@ export function describirPendientes(estado: EstadoGit): string[] {
 	return partes;
 }
 
+const ESPERA_MAXIMA_GIT_MS = 5_000;
+
+/** Espera a que termine `promesa`, pero nunca más de `ms`. */
+function conLimite(promesa: Promise<unknown>, ms: number): Promise<void> {
+	return new Promise((listo) => {
+		const temporizador = setTimeout(listo, ms);
+		promesa.then(
+			() => {
+				clearTimeout(temporizador);
+				listo();
+			},
+			() => {
+				clearTimeout(temporizador);
+				listo();
+			}
+		);
+	});
+}
+
+/**
+ * Al abrir VS Code, Git tarda un momento en descubrir los repositorios y en leer su estado.
+ * Sin esta espera, un aviso al arrancar creería que no tienes nada pendiente.
+ */
+export async function esperarGitListo(api: ApiGit, esperaMaximaMs = ESPERA_MAXIMA_GIT_MS): Promise<void> {
+	if (api.state === 'uninitialized' && api.onDidChangeState) {
+		const alEmpezar = api.onDidChangeState;
+		await conLimite(
+			new Promise<void>((listo) => {
+				const suscripcion = alEmpezar((estado) => {
+					if (estado === 'initialized') {
+						suscripcion.dispose();
+						listo();
+					}
+				});
+			}),
+			esperaMaximaMs
+		);
+	}
+
+	// Un repositorio recién abierto puede no tener todavía su rama (HEAD) leída
+	const sinLeer = api.repositories.filter((repositorio) => !repositorio.state.HEAD && repositorio.status);
+	await conLimite(Promise.all(sinLeer.map((repositorio) => repositorio.status?.())), esperaMaximaMs);
+}
+
 /** Lee el estado de Git ahora mismo. Nunca lanza errores: si Git no responde, no hay pendientes. */
 export async function leerEstadoGit(): Promise<EstadoGit> {
 	try {
-		return resumirEstado(await obtenerApiGit());
+		const api = await obtenerApiGit();
+		if (api) {
+			await esperarGitListo(api);
+		}
+		return resumirEstado(api);
 	} catch {
 		return SIN_PENDIENTES;
 	}
