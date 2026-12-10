@@ -13,13 +13,13 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
 - Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
 - Recordatorios por la noche si no tienes contribuciones, con opción de posponer.
+- Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Revisar tus commits sin `push` (día 13).
 - Sugerirte ideas de commits reales (días 15 y 16).
 
 ## Cómo ejecutar la extensión en desarrollo
@@ -92,7 +92,24 @@ Si hoy no tienes contribuciones, Daily Push te avisa:
 | Recordatorio | Desde `dailyPush.horaRecordatorio` (20:00) | Te pregunta si hacemos un commit real |
 | Último aviso | Desde `dailyPush.horaUltimoAviso` (21:30) | Te dice cuántos días de racha están en juego |
 
-Los dos tienen los botones **Ideas para un commit** y **Posponer 30 min**. Por ahora el botón de ideas muestra una sugerencia breve; el selector completo llega en los días 15 y 16.
+Los dos mencionan lo que tienes pendiente en Git y ofrecen un botón según el caso, además de **Posponer 30 min**:
+
+| Si tienes... | El botón es... | Qué hace |
+| --- | --- | --- |
+| Commits sin `push` | **Hacer push** | Ejecuta `git push` y, unos segundos después, vuelve a revisar tu racha |
+| Una rama con commits que nunca se publicó | **Publicar rama** | Ejecuta `git publish` y vuelve a revisar tu racha |
+| Cambios sin commitear | **Ver cambios** | Abre el control de código fuente de VS Code |
+| Nada pendiente | **Ideas para un commit** | Por ahora muestra una sugerencia breve; el selector completo llega en los días 15 y 16 |
+
+Si hay varias cosas pendientes, el botón sigue ese orden: primero el push, luego publicar la rama y al final los cambios. Un commit que no se ha subido no suma a tu racha de GitHub.
+
+Todo esto se lee del Git de tu propio VS Code, en local: no se envía nada a ningún sitio. El estado de Git también aparece en el tooltip de la barra (`Git: 2 commits sin push`).
+
+Límites a tener en cuenta:
+
+- Los commits sin `push` se cuentan solo en ramas con rama remota asociada (`upstream`). Una rama nueva sin `upstream` se avisa aparte como "sin publicar".
+- Una rama nueva sin commits propios también puede aparecer como "sin publicar".
+- Con varias carpetas abiertas, `git push` actúa sobre el repositorio que VS Code elija o te pregunte.
 
 - Cada aviso sale una sola vez al día, aunque reinicies VS Code.
 - Si abres VS Code después de la hora del último aviso, solo sale ese.
@@ -127,7 +144,7 @@ src/
 ├── revision.ts       Una revisión completa: sesión, consulta y barra
 ├── temporizador.ts   Repite la revisión cada pocos minutos
 ├── avisos.ts         Recordatorios, posponer y último aviso
-├── git.ts            Estado del Git local (en construcción)
+├── git.ts            Estado del Git local: commits sin push, ramas sin publicar y cambios
 ├── ideas.ts          Ideas para un commit real (en construcción)
 └── test/             Pruebas que se ejecutan dentro de VS Code
 ```

@@ -24,4 +24,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Revisión automática al arrancar, cada `dailyPush.intervaloMinutos` y al cambiar la sesión.
 - Estado sin conexión en la barra y espera máxima de 15 segundos para GitHub.
 - Recordatorio nocturno y último aviso cuando no hay contribuciones, con opción de posponer 30 minutos y sin repetirse el mismo día.
+- Lectura del estado de Git a través de la extensión Git de VS Code: commits sin `push`, ramas sin publicar y cambios sin commitear.
+- Los avisos mencionan lo pendiente y ofrecen **Hacer push**, **Publicar rama** o **Ver cambios**; tras un push se vuelve a revisar la racha.
+- El tooltip de la barra de estado muestra lo pendiente en Git.
 - `Revisar mi racha ahora` actualiza la barra con tu racha real y muestra un resumen, o explica por qué no pudo (sin sesión, sesión vencida, sin internet).
