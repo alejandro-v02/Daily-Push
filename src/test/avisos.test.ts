@@ -1,5 +1,8 @@
 import * as assert from 'assert';
-import { avisoPendiente, Avisos, claveAviso, Memoria, mensajeAviso } from '../avisos';
+import { avisoPendiente, Avisos, botonPrincipal, claveAviso, Memoria, mensajeAviso } from '../avisos';
+import { EstadoGit, SIN_PENDIENTES } from '../git';
+
+const estadoGit = (parcial: Partial<EstadoGit>): EstadoGit => ({ ...SIN_PENDIENTES, ...parcial });
 
 const HORAS = { horaRecordatorio: '20:00', horaUltimoAviso: '21:30' };
 const a = (horas: number, minutos: number, dia = 11) => new Date(2026, 11, dia, horas, minutos);
@@ -23,6 +26,12 @@ function preparar(compartida = memoria()) {
 		ahora: a(19, 0),
 		respuesta: undefined as string | undefined,
 		mostrados: [] as { mensaje: string; botones: string[] }[],
+		/** Comandos de VS Code que pidieron los botones (git.push...). */
+		comandos: [] as string[],
+		/** Si es verdadero, los comandos fallan como un push rechazado. */
+		fallar: false,
+		/** Veces que se pidió revisar de nuevo tras un push. */
+		revisionesTrasPush: 0,
 	};
 	const avisos = new Avisos({
 		reloj: () => estado.ahora,
@@ -31,10 +40,17 @@ function preparar(compartida = memoria()) {
 			estado.mostrados.push({ mensaje, botones });
 			return Promise.resolve(estado.respuesta);
 		},
+		ejecutar: (comando) => {
+			estado.comandos.push(comando);
+			return estado.fallar ? Promise.reject(new Error('rechazado')) : Promise.resolve();
+		},
+		despuesDePush: () => {
+			estado.revisionesTrasPush++;
+		},
 	});
-	const evaluarA = (fecha: Date, hoy = 0, racha = 4) => {
+	const evaluarA = (fecha: Date, hoy = 0, racha = 4, git: EstadoGit = SIN_PENDIENTES) => {
 		estado.ahora = fecha;
-		avisos.evaluar({ racha, hoy }, HORAS);
+		avisos.evaluar({ racha, hoy }, HORAS, git);
 		return estado.mostrados.length;
 	};
 	return { estado, evaluarA };
@@ -105,6 +121,94 @@ suite('Recordatorios', () => {
 
 		// "Reiniciar" es crear otro objeto con la misma memoria
 		assert.strictEqual(preparar(compartida).evaluarA(a(20, 10)), 0);
+	});
+
+	suite('según el estado de Git', () => {
+		test('con commits sin push lo dice y ofrece Hacer push', () => {
+			const { estado, evaluarA } = preparar();
+
+			evaluarA(a(20, 0), 0, 4, estadoGit({ sinPush: 2 }));
+
+			assert.ok(estado.mostrados[0].mensaje.includes('Tienes 2 commits sin push.'));
+			assert.deepStrictEqual(estado.mostrados[0].botones, ['Hacer push', 'Posponer 30 min']);
+		});
+
+		test('con cambios sin commitear lo dice y ofrece Ver cambios', () => {
+			const { estado, evaluarA } = preparar();
+
+			evaluarA(a(20, 0), 0, 4, estadoGit({ sinCommit: 3 }));
+
+			assert.ok(estado.mostrados[0].mensaje.includes('Tienes 3 cambios sin commitear.'));
+			assert.deepStrictEqual(estado.mostrados[0].botones, ['Ver cambios', 'Posponer 30 min']);
+		});
+
+		test('con una rama sin publicar la nombra y ofrece Publicar rama', () => {
+			const { estado, evaluarA } = preparar();
+
+			evaluarA(a(20, 0), 0, 4, estadoGit({ ramasSinPublicar: ['nueva'] }));
+
+			assert.ok(estado.mostrados[0].mensaje.includes('Tienes la rama nueva sin publicar.'));
+			assert.deepStrictEqual(estado.mostrados[0].botones, ['Publicar rama', 'Posponer 30 min']);
+		});
+
+		test('el último aviso también menciona lo pendiente', () => {
+			const mensaje = mensajeAviso('ultimo', 5, estadoGit({ sinPush: 1, sinCommit: 2 }));
+
+			assert.ok(mensaje.includes('pierdes tu racha de 5 días'));
+			assert.ok(mensaje.includes('Tienes 1 commit sin push y 2 cambios sin commitear.'));
+		});
+
+		test('sin nada pendiente sigue ofreciendo ideas y la pregunta de siempre', () => {
+			assert.strictEqual(botonPrincipal(SIN_PENDIENTES), 'Ideas para un commit');
+			assert.ok(mensajeAviso('primero', 4).endsWith('¿Hacemos un commit real?'));
+		});
+
+		test('el push va primero, luego publicar la rama y al final los cambios', () => {
+			const todo = estadoGit({ sinPush: 1, sinCommit: 1, ramasSinPublicar: ['x'] });
+
+			assert.strictEqual(botonPrincipal(todo), 'Hacer push');
+			assert.strictEqual(botonPrincipal({ ...todo, sinPush: 0 }), 'Publicar rama');
+			assert.strictEqual(botonPrincipal({ ...todo, sinPush: 0, ramasSinPublicar: [] }), 'Ver cambios');
+		});
+
+		test('Hacer push ejecuta git.push y después pide revisar la racha', async () => {
+			const { estado, evaluarA } = preparar();
+			estado.respuesta = 'Hacer push';
+
+			evaluarA(a(20, 0), 0, 4, estadoGit({ sinPush: 1 }));
+			await esperarRespuesta();
+
+			assert.deepStrictEqual(estado.comandos, ['git.push']);
+			assert.strictEqual(estado.revisionesTrasPush, 1);
+		});
+
+		test('si el push falla no se vuelve a revisar', async () => {
+			const { estado, evaluarA } = preparar();
+			estado.respuesta = 'Hacer push';
+			estado.fallar = true;
+
+			evaluarA(a(20, 0), 0, 4, estadoGit({ sinPush: 1 }));
+			await esperarRespuesta();
+
+			assert.deepStrictEqual(estado.comandos, ['git.push']);
+			assert.strictEqual(estado.revisionesTrasPush, 0);
+		});
+
+		test('Publicar rama ejecuta git.publish y Ver cambios abre el control de código fuente', async () => {
+			const publicar = preparar();
+			publicar.estado.respuesta = 'Publicar rama';
+			publicar.evaluarA(a(20, 0), 0, 4, estadoGit({ ramasSinPublicar: ['x'] }));
+
+			const cambios = preparar();
+			cambios.estado.respuesta = 'Ver cambios';
+			cambios.evaluarA(a(20, 0), 0, 4, estadoGit({ sinCommit: 1 }));
+			await esperarRespuesta();
+
+			assert.deepStrictEqual(publicar.estado.comandos, ['git.publish']);
+			assert.strictEqual(publicar.estado.revisionesTrasPush, 1);
+			assert.deepStrictEqual(cambios.estado.comandos, ['workbench.view.scm']);
+			assert.strictEqual(cambios.estado.revisionesTrasPush, 0);
+		});
 	});
 
 	test('el último aviso dice cuántos días de racha están en juego', () => {

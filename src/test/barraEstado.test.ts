@@ -36,6 +36,14 @@ suite('Barra de estado', () => {
 		);
 	});
 
+	test('el tooltip agrega lo pendiente en Git solo si hay algo', () => {
+		actualizarBarra(barra, 3, 0, { sinPush: 2, sinCommit: 1, ramasSinPublicar: [] });
+		assert.ok(String(barra.tooltip).includes('Git: 2 commits sin push, 1 cambio sin commitear\n'));
+
+		actualizarBarra(barra, 3, 0, { sinPush: 0, sinCommit: 0, ramasSinPublicar: [] });
+		assert.ok(!String(barra.tooltip).includes('Git:'));
+	});
+
 	test('usa el singular cuando la cantidad es 1', () => {
 		actualizarBarra(barra, 1, 1);
 
