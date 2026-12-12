@@ -1,5 +1,5 @@
 import type { Dia } from './github';
-import { fechaLocal } from './tiempo';
+import { fechaLocal, yaPaso } from './tiempo';
 
 // Cálculo de la racha a partir del calendario de contribuciones.
 
@@ -32,4 +32,12 @@ export function calcularRacha(mapa: Map<string, number>, ahora: Date = new Date(
 		dia.setDate(dia.getDate() - 1);
 	}
 	return racha;
+}
+
+/**
+ * La racha está en riesgo si ya tienes días acumulados, hoy sigues en 0
+ * y ya pasó la hora del primer recordatorio.
+ */
+export function rachaEnRiesgo(racha: number, hoy: number, horaRecordatorio: string, ahora: Date = new Date()): boolean {
+	return racha > 0 && hoy === 0 && yaPaso(horaRecordatorio, ahora);
 }

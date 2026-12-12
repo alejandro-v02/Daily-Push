@@ -42,3 +42,10 @@ export function yaPaso(hora: string, ahora: Date = new Date()): boolean {
 	const minutosActuales = ahora.getHours() * 60 + ahora.getMinutes();
 	return minutosActuales >= limite.horas * 60 + limite.minutos;
 }
+
+/** Devuelve la hora local como "09:05", con dos dígitos en horas y minutos. */
+export function horaCorta(fecha: Date = new Date()): string {
+	const horas = String(fecha.getHours()).padStart(2, '0');
+	const minutos = String(fecha.getMinutes()).padStart(2, '0');
+	return `${horas}:${minutos}`;
+}
