@@ -103,6 +103,17 @@ suite('Recordatorios', () => {
 		assert.deepStrictEqual(estado.mostrados[0].botones, ['Ideas para un commit', 'Posponer 30 min']);
 	});
 
+	test('el botón Ideas para un commit abre el selector de ideas', async () => {
+		const { estado, evaluarA } = preparar();
+		estado.respuesta = 'Ideas para un commit';
+
+		evaluarA(a(20, 0));
+		await esperarRespuesta();
+
+		assert.deepStrictEqual(estado.comandos, ['dailyPush.ideas']);
+		assert.strictEqual(estado.revisionesTrasPush, 0);
+	});
+
 	test('posponer silencia 30 minutos y luego vuelve a avisar', async () => {
 		const { estado, evaluarA } = preparar();
 		estado.respuesta = 'Posponer 30 min';
