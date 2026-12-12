@@ -6,6 +6,7 @@ import {
 	crearBarraEstado,
 	diasEnTexto,
 	mostrarConectar,
+	mostrarSinConexion,
 	mostrarSinDatos,
 } from '../barraEstado';
 
@@ -42,6 +43,40 @@ suite('Barra de estado', () => {
 
 		actualizarBarra(barra, 3, 0, { sinPush: 0, sinCommit: 0, ramasSinPublicar: [] });
 		assert.ok(!String(barra.tooltip).includes('Git:'));
+	});
+
+	test('en riesgo usa el fondo de advertencia y el tooltip lo explica', () => {
+		actualizarBarra(barra, 7, 0, undefined, { enRiesgo: true });
+
+		assert.ok(barra.backgroundColor instanceof vscode.ThemeColor);
+		assert.strictEqual(barra.backgroundColor.id, 'statusBarItem.warningBackground');
+		assert.ok(String(barra.tooltip).startsWith('Hoy no has contribuido: tu racha de 7 días está en juego\n'));
+	});
+
+	test('fuera de riesgo quita el fondo de advertencia que hubiera', () => {
+		actualizarBarra(barra, 7, 0, undefined, { enRiesgo: true });
+		actualizarBarra(barra, 8, 1);
+
+		assert.strictEqual(barra.backgroundColor, undefined);
+		assert.ok(!String(barra.tooltip).includes('en juego'));
+	});
+
+	test('los demás estados también quitan el fondo de advertencia', () => {
+		for (const mostrar of [mostrarConectar, mostrarSinDatos, (b: vscode.StatusBarItem) => mostrarSinConexion(b, 'x')]) {
+			actualizarBarra(barra, 7, 0, undefined, { enRiesgo: true });
+			mostrar(barra);
+
+			assert.strictEqual(barra.backgroundColor, undefined);
+		}
+	});
+
+	test('el tooltip dice a qué hora se actualizó', () => {
+		actualizarBarra(barra, 3, 1, undefined, { actualizadoA: new Date(2026, 11, 12, 9, 5) });
+
+		assert.strictEqual(
+			barra.tooltip,
+			'Racha: 3 días\nHoy: 1 contribución\nActualizado a las 09:05\nHaz clic para revisar ahora'
+		);
 	});
 
 	test('usa el singular cuando la cantidad es 1', () => {
