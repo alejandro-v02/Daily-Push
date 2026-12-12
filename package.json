@@ -22,6 +22,10 @@
       {
         "command": "dailyPush.conectar",
         "title": "Daily Push: Conectar con GitHub"
+      },
+      {
+        "command": "dailyPush.ideas",
+        "title": "Daily Push: Ideas para un commit"
       }
     ],
     "configuration": {

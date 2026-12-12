@@ -123,6 +123,84 @@ export const origenDelProyecto: OrigenArchivos = {
 	},
 };
 
+export interface ElementoSelector extends vscode.QuickPickItem {
+	pendiente: Pendiente;
+}
+
+export function elementoDeSelector(pendiente: Pendiente): ElementoSelector {
+	return {
+		label: `${pendiente.etiqueta}: ${pendiente.texto}`,
+		description: `${pendiente.archivo}:${pendiente.linea}`,
+		pendiente,
+	};
+}
+
+export interface DependenciasIdeas {
+	origen: OrigenArchivos;
+	hayProyecto: () => boolean;
+	elegir: (elementos: ElementoSelector[], titulo: string) => Thenable<ElementoSelector | undefined>;
+	abrir: (pendiente: Pendiente) => Thenable<unknown>;
+	avisar: (mensaje: string) => unknown;
+}
+
+const REALES: DependenciasIdeas = {
+	origen: origenDelProyecto,
+	hayProyecto: () => (vscode.workspace.workspaceFolders?.length ?? 0) > 0,
+	elegir: (elementos, titulo) =>
+		vscode.window.showQuickPick(elementos, {
+			title: titulo,
+			placeHolder: 'Elige una tarea pendiente para abrirla y convertirla en un commit',
+			matchOnDescription: true,
+		}),
+	abrir: async (pendiente) => {
+		const documento = await vscode.workspace.openTextDocument(pendiente.uri);
+		const posicion = new vscode.Position(pendiente.linea - 1, 0);
+		await vscode.window.showTextDocument(documento, {
+			selection: new vscode.Range(posicion, posicion),
+		});
+	},
+	avisar: (mensaje) => vscode.window.showInformationMessage(mensaje),
+};
+
+/**
+ * Comando "Ideas para un commit": lista los TODO y FIXME del proyecto y abre el que elijas.
+ * Devuelve el pendiente abierto, o undefined si no había nada que abrir.
+ */
+export async function mostrarIdeas(
+	cambios: Partial<DependenciasIdeas> = {}
+): Promise<Pendiente | undefined> {
+	const deps = { ...REALES, ...cambios };
+
+	if (!deps.hayProyecto()) {
+		deps.avisar('Daily Push: abre una carpeta para buscar tareas pendientes (TODO y FIXME) en tu código.');
+		return undefined;
+	}
+
+	let resultado: ResultadoBusqueda;
+	try {
+		resultado = await buscarPendientes(deps.origen);
+	} catch (error) {
+		console.error('Daily Push: no se pudo buscar TODO y FIXME', error);
+		deps.avisar('Daily Push: no se pudo buscar tareas pendientes en tu proyecto.');
+		return undefined;
+	}
+
+	if (resultado.pendientes.length === 0) {
+		deps.avisar('Daily Push: no encontré comentarios TODO ni FIXME en tu proyecto.');
+		return undefined;
+	}
+
+	const titulo = resultado.incompleto
+		? `Tareas pendientes (primeras ${resultado.pendientes.length})`
+		: `Tareas pendientes (${resultado.pendientes.length})`;
+	const elegido = await deps.elegir(resultado.pendientes.map(elementoDeSelector), titulo);
+	if (!elegido) {
+		return undefined;
+	}
+	await deps.abrir(elegido.pendiente);
+	return elegido.pendiente;
+}
+
 /** Busca comentarios TODO y FIXME en el contenido de un archivo, uno como máximo por línea. */
 export function extraerPendientes(contenido: string): PendienteEnTexto[] {
 	const encontrados: PendienteEnTexto[] = [];

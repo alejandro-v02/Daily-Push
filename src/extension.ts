@@ -3,6 +3,7 @@ import { Avisos } from './avisos';
 import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion } from './github';
+import { mostrarIdeas } from './ideas';
 import { revisar } from './revision';
 import { iniciarTemporizador } from './temporizador';
 
@@ -76,6 +77,9 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
+	// Lista los TODO y FIXME del proyecto para elegir qué convertir en un commit
+	const ideas = vscode.commands.registerCommand('dailyPush.ideas', () => mostrarIdeas());
+
 	// Si el usuario abre o cierra sesión de GitHub (por ejemplo desde el menú de cuentas), vuelve a revisar
 	const alCambiarSesion = vscode.authentication.onDidChangeSessions((evento) => {
 		if (evento.provider.id === 'github') {
@@ -109,6 +113,7 @@ export function activate(context: vscode.ExtensionContext) {
 		{ dispose: () => clearTimeout(revisionTrasPush) },
 		revisarAhora,
 		conectar,
+		ideas,
 		alCambiarSesion,
 		alCambiarConfiguracion
 	);
