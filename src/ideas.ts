@@ -1,5 +1,6 @@
 // Ideas para un commit real: TODOs del código y tareas pequeñas sugeridas.
 // Esta parte lee los comentarios TODO y FIXME; las sugerencias generales llegan el día 16.
+import * as vscode from 'vscode';
 
 export type EtiquetaPendiente = 'TODO' | 'FIXME';
 
@@ -19,6 +20,108 @@ const PATRON = /(?:\/\/|\/\*|\*|#|<!--|--)\s*(TODO|FIXME)\b(?:\([^)]*\))?[\s:-]*
 
 // Cierres de comentario que no son parte de la descripción
 const CIERRE = /\s*(?:\*\/|-->)\s*$/;
+
+/** Un TODO o FIXME encontrado en un archivo del proyecto. */
+export interface Pendiente extends PendienteEnTexto {
+	uri: vscode.Uri;
+	/** Ruta relativa a la carpeta del proyecto, para mostrarla */
+	archivo: string;
+}
+
+/** De dónde salen los archivos: se separa para poder probar la búsqueda sin un proyecto real. */
+export interface OrigenArchivos {
+	listar(): Promise<{ uri: vscode.Uri; archivo: string }[]>;
+	/** Devuelve undefined si el archivo no se puede leer o no es texto */
+	leer(uri: vscode.Uri): Promise<string | undefined>;
+}
+
+export const LIMITES = {
+	archivos: 500,
+	bytesPorArchivo: 200_000,
+	pendientes: 100,
+	lecturasEnParalelo: 25,
+};
+
+export interface ResultadoBusqueda {
+	pendientes: Pendiente[];
+	/** true si se alcanzó algún límite y puede haber más sin mostrar */
+	incompleto: boolean;
+}
+
+// FIXME primero: suele ser más urgente que un TODO
+const ORDEN_ETIQUETA: Record<EtiquetaPendiente, number> = { FIXME: 0, TODO: 1 };
+
+export function ordenarPendientes(pendientes: Pendiente[]): Pendiente[] {
+	return [...pendientes].sort(
+		(a, b) =>
+			ORDEN_ETIQUETA[a.etiqueta] - ORDEN_ETIQUETA[b.etiqueta] ||
+			a.archivo.localeCompare(b.archivo) ||
+			a.linea - b.linea
+	);
+}
+
+/** Recorre los archivos del origen y junta sus TODO y FIXME, sin lanzar errores por un archivo ilegible. */
+export async function buscarPendientes(
+	origen: OrigenArchivos,
+	limites = LIMITES
+): Promise<ResultadoBusqueda> {
+	const archivos = await origen.listar();
+	let incompleto = archivos.length > limites.archivos;
+	const revisables = archivos.slice(0, limites.archivos);
+	const encontrados: Pendiente[] = [];
+
+	for (let i = 0; i < revisables.length; i += limites.lecturasEnParalelo) {
+		const grupo = revisables.slice(i, i + limites.lecturasEnParalelo);
+		const textos = await Promise.all(
+			grupo.map(async ({ uri }) => {
+				try {
+					return await origen.leer(uri);
+				} catch {
+					return undefined;
+				}
+			})
+		);
+		grupo.forEach(({ uri, archivo }, posicion) => {
+			const texto = textos[posicion];
+			if (texto === undefined) {
+				return;
+			}
+			for (const pendiente of extraerPendientes(texto)) {
+				encontrados.push({ ...pendiente, uri, archivo });
+			}
+		});
+	}
+
+	const ordenados = ordenarPendientes(encontrados);
+	if (ordenados.length > limites.pendientes) {
+		incompleto = true;
+	}
+	return { pendientes: ordenados.slice(0, limites.pendientes), incompleto };
+}
+
+// Solo archivos de código y texto: así no se leen imágenes ni binarios
+const EXTENSIONES =
+	'ts,tsx,js,jsx,mjs,cjs,py,java,kt,swift,c,h,cpp,hpp,cs,go,rs,rb,php,sh,ps1,sql,html,css,scss,vue,svelte,md,yml,yaml,json,toml';
+const INCLUIR = `**/*.{${EXTENSIONES}}`;
+const EXCLUIR =
+	'**/{node_modules,.git,out,dist,build,.vscode-test,coverage,.next,target,vendor,__pycache__}/**';
+
+/** Los archivos de las carpetas abiertas en VS Code, sin dependencias ni carpetas generadas. */
+export const origenDelProyecto: OrigenArchivos = {
+	async listar() {
+		// Uno de más, para saber si hay archivos que quedaron fuera
+		const uris = await vscode.workspace.findFiles(INCLUIR, EXCLUIR, LIMITES.archivos + 1);
+		return uris.map((uri) => ({ uri, archivo: vscode.workspace.asRelativePath(uri, false) }));
+	},
+	async leer(uri) {
+		const bytes = await vscode.workspace.fs.readFile(uri);
+		// Un archivo enorme o con bytes nulos es casi seguro un binario o código generado
+		if (bytes.length > LIMITES.bytesPorArchivo || bytes.includes(0)) {
+			return undefined;
+		}
+		return new TextDecoder('utf-8').decode(bytes);
+	},
+};
 
 /** Busca comentarios TODO y FIXME en el contenido de un archivo, uno como máximo por línea. */
 export function extraerPendientes(contenido: string): PendienteEnTexto[] {
