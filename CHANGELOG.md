@@ -33,6 +33,13 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Comando `Daily Push: Ideas para un commit` (`dailyPush.ideas`): busca `TODO` y `FIXME` en el proyecto, los muestra en un selector y abre el elegido en su línea.
 - Detección de `TODO` y `FIXME` solo dentro de comentarios, con autor opcional (`TODO(alex): ...`), límites de archivos y tareas, y sin leer binarios ni carpetas generadas.
 
+- Ideas generales cuando no hay `TODO` ni `FIXME`: crear un README, agregar `.gitignore` o licencia si faltan, y cinco tareas pequeñas que siempre aplican.
+- Creación de `README.md` con una plantilla en español; nunca sobrescribe uno existente.
+
+### Cambiado
+
+- El botón **Ideas para un commit** de los avisos ahora abre el selector de ideas en lugar de mostrar una sugerencia fija.
+
 ### Corregido
 
 - Al arrancar, la extensión espera (hasta 5 segundos) a que Git termine de cargar antes de leer su estado, para no mostrar "nada pendiente" por error.

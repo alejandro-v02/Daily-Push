@@ -16,12 +16,13 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
-- El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas.
+- El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas; si no hay, propone ideas generales y puede crear un README.
+- El botón **Ideas para un commit** de los avisos abre ese mismo selector.
 - Pruebas automáticas dentro de VS Code.
 
-Todavía no hace:
+Todavía no tiene:
 
-- Sugerirte ideas generales cuando no hay `TODO` ni `FIXME`, ni conectarlas al botón del aviso (día 16).
+- Ícono, empaquetado ni publicación (días 17 a 21).
 
 ## Cómo ejecutar la extensión en desarrollo
 
@@ -111,7 +112,7 @@ Los dos mencionan lo que tienes pendiente en Git y ofrecen un botón según el c
 | Commits sin `push` | **Hacer push** | Ejecuta `git push` y, unos segundos después, vuelve a revisar tu racha |
 | Una rama con commits que nunca se publicó | **Publicar rama** | Ejecuta `git publish` y vuelve a revisar tu racha |
 | Cambios sin commitear | **Ver cambios** | Abre el control de código fuente de VS Code |
-| Nada pendiente | **Ideas para un commit** | Por ahora muestra una sugerencia breve; el día 16 abrirá el selector de ideas |
+| Nada pendiente | **Ideas para un commit** | Abre el selector de ideas (ver [Ideas para un commit](#ideas-para-un-commit)) |
 
 Si hay varias cosas pendientes, el botón sigue ese orden: primero el push, luego publicar la rama y al final los cambios. Un commit que no se ha subido no suma a tu racha de GitHub.
 
@@ -146,8 +147,22 @@ Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minu
 Límites a tener en cuenta:
 
 - Revisa hasta 500 archivos de hasta 200 KB y muestra hasta 100 tareas; si hay más, el título del selector dice "primeras 100".
-- Sin carpeta abierta, o si no hay `TODO` ni `FIXME`, solo muestra un aviso. Las ideas generales llegan el día 16.
-- Por ahora el botón **Ideas para un commit** de los avisos todavía no abre este selector; se conecta el día 16.
+- Sin carpeta abierta solo muestra un aviso, porque no hay dónde buscar.
+
+### Cuando no hay TODO ni FIXME
+
+Se abre otro selector con ideas generales para un commit pequeño:
+
+| Idea | Cuándo sale | Qué pasa al elegirla |
+| --- | --- | --- |
+| Crear un README | Si la carpeta no tiene `README` | Crea `README.md` con una plantilla y lo abre |
+| Agregar un `.gitignore` | Si no existe | Muestra la idea con su explicación |
+| Agregar una licencia | Si no hay `LICENSE` | Muestra la idea con su explicación |
+| Documentar una función, escribir un test pequeño, mejorar un mensaje de error, renombrar algo confuso, borrar código sin usar | Siempre | Muestra la idea con su explicación |
+
+- El README se crea en la primera carpeta abierta, con el nombre de la carpeta como título, y **nunca sobrescribe**: si ya existe uno, solo lo abre.
+- Las ideas que no se pueden hacer solas solo te dan la pista; el cambio lo haces tú.
+- El mismo selector se abre desde el botón **Ideas para un commit** de los avisos.
 
 ## Configuración
 
@@ -175,7 +190,8 @@ src/
 ├── temporizador.ts   Repite la revisión cada pocos minutos
 ├── avisos.ts         Recordatorios, posponer y último aviso
 ├── git.ts            Estado del Git local: commits sin push, ramas sin publicar y cambios
-├── ideas.ts          Ideas para un commit real: búsqueda de TODO y FIXME y su selector
+├── ideas.ts          Ideas para un commit real: TODO y FIXME, ideas generales y sus selectores
+├── readme.ts         Plantilla de README y su creación sin sobrescribir
 └── test/             Pruebas que se ejecutan dentro de VS Code
 ```
 
