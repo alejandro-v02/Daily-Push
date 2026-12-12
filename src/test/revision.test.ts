@@ -41,6 +41,47 @@ suite('Revisión de la racha', () => {
 		assert.strictEqual(barra.text, '$(flame) 1 día');
 	});
 
+	suite('riesgo de perder la racha', () => {
+		const dia = (atras: number, cantidad: number) => {
+			const fecha = new Date();
+			fecha.setDate(fecha.getDate() - atras);
+			return { date: fechaLocal(fecha), contributionCount: cantidad };
+		};
+		// Ayer hubo una contribución y hoy ninguna: racha de 1 día con hoy en 0
+		const ayerSiHoyNo: SemanaDeApi[] = [{ contributionDays: [dia(1, 1), dia(0, 0)] }];
+		const a = (horas: number, minutos = 0) => new Date(2026, 11, 12, horas, minutos);
+
+		const revisarA = (ahora: Date, semanas: SemanaDeApi[]) =>
+			revisar(barra, {
+				recuperarSesion: async () => SESION,
+				obtenerCalendario: async () => semanas,
+				leerEstadoGit: async () => SIN_PENDIENTES,
+				ahora: () => ahora,
+				horaRecordatorio: () => '20:00',
+			});
+
+		test('pasada la hora del recordatorio y con hoy en 0, la barra se pone en advertencia', async () => {
+			await revisarA(a(20, 30), ayerSiHoyNo);
+
+			assert.ok(barra.backgroundColor instanceof vscode.ThemeColor);
+			assert.ok(String(barra.tooltip).includes('está en juego'));
+			assert.ok(String(barra.tooltip).includes('Actualizado a las 20:30'));
+		});
+
+		test('antes de la hora del recordatorio la barra sigue normal', async () => {
+			await revisarA(a(18, 0), ayerSiHoyNo);
+
+			assert.strictEqual(barra.backgroundColor, undefined);
+		});
+
+		test('si hoy ya contribuiste la advertencia se quita', async () => {
+			await revisarA(a(21, 0), ayerSiHoyNo);
+			await revisarA(a(21, 5), [{ contributionDays: [dia(1, 1), dia(0, 2)] }]);
+
+			assert.strictEqual(barra.backgroundColor, undefined);
+		});
+	});
+
 	test('sin sesión muestra Conectar y no consulta GitHub', async () => {
 		let consultas = 0;
 
