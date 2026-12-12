@@ -174,10 +174,7 @@ export class Avisos {
 					pospuestoHasta: this.reloj().getTime() + ESPERA_AL_POSPONER_MS,
 				});
 			} else if (opcion === IDEAS) {
-				// El selector de ideas llega en los días 15 y 16
-				vscode.window.showInformationMessage(
-					'Daily Push: prueba mejorar el README, documentar una función o escribir un test pequeño.'
-				);
+				this.ejecutar('dailyPush.ideas');
 			}
 		});
 	}
