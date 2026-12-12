@@ -16,11 +16,12 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
 - Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
+- El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas.
 - Pruebas automáticas dentro de VS Code.
 
 Todavía no hace:
 
-- Sugerirte ideas de commits reales (días 15 y 16).
+- Sugerirte ideas generales cuando no hay `TODO` ni `FIXME`, ni conectarlas al botón del aviso (día 16).
 
 ## Cómo ejecutar la extensión en desarrollo
 
@@ -110,7 +111,7 @@ Los dos mencionan lo que tienes pendiente en Git y ofrecen un botón según el c
 | Commits sin `push` | **Hacer push** | Ejecuta `git push` y, unos segundos después, vuelve a revisar tu racha |
 | Una rama con commits que nunca se publicó | **Publicar rama** | Ejecuta `git publish` y vuelve a revisar tu racha |
 | Cambios sin commitear | **Ver cambios** | Abre el control de código fuente de VS Code |
-| Nada pendiente | **Ideas para un commit** | Por ahora muestra una sugerencia breve; el selector completo llega en los días 15 y 16 |
+| Nada pendiente | **Ideas para un commit** | Por ahora muestra una sugerencia breve; el día 16 abrirá el selector de ideas |
 
 Si hay varias cosas pendientes, el botón sigue ese orden: primero el push, luego publicar la rama y al final los cambios. Un commit que no se ha subido no suma a tu racha de GitHub.
 
@@ -131,6 +132,22 @@ Límites a tener en cuenta:
 - Al arrancar, Daily Push espera hasta 5 segundos a que Git termine de cargar para no creer que no tienes nada pendiente.
 
 Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minutos adelante y `dailyPush.intervaloMinutos` en `1`. Hace falta que ese día todavía no tengas contribuciones.
+
+## Ideas para un commit
+
+**Daily Push: Ideas para un commit** (`dailyPush.ideas`, desde la paleta de comandos) busca comentarios `TODO` y `FIXME` en las carpetas que tienes abiertas y los muestra en un selector. Al elegir uno, abre el archivo en esa línea: un buen commit pequeño para hoy.
+
+- Cuenta solo si la etiqueta va en mayúsculas dentro de un comentario (`//`, `/* */`, `*`, `#`, `<!-- -->` o `--`). Una variable `todos` o un texto entre comillas no cuenta.
+- Entiende `TODO: algo`, `TODO algo`, `TODO(alex): algo` y `FIXME - algo`.
+- Los `FIXME` salen primero, y luego por archivo y línea.
+- Busca solo en archivos de código y texto (`.ts`, `.js`, `.py`, `.md`, `.json`...), y deja fuera `node_modules`, `.git`, `out`, `dist`, `build` y otras carpetas generadas.
+- Todo se lee en local, dentro de VS Code: no se envía nada a ningún sitio.
+
+Límites a tener en cuenta:
+
+- Revisa hasta 500 archivos de hasta 200 KB y muestra hasta 100 tareas; si hay más, el título del selector dice "primeras 100".
+- Sin carpeta abierta, o si no hay `TODO` ni `FIXME`, solo muestra un aviso. Las ideas generales llegan el día 16.
+- Por ahora el botón **Ideas para un commit** de los avisos todavía no abre este selector; se conecta el día 16.
 
 ## Configuración
 
@@ -158,7 +175,7 @@ src/
 ├── temporizador.ts   Repite la revisión cada pocos minutos
 ├── avisos.ts         Recordatorios, posponer y último aviso
 ├── git.ts            Estado del Git local: commits sin push, ramas sin publicar y cambios
-├── ideas.ts          Ideas para un commit real (en construcción)
+├── ideas.ts          Ideas para un commit real: búsqueda de TODO y FIXME y su selector
 └── test/             Pruebas que se ejecutan dentro de VS Code
 ```
 

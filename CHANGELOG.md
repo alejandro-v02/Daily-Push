@@ -30,6 +30,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - `Revisar mi racha ahora` actualiza la barra con tu racha real y muestra un resumen, o explica por qué no pudo (sin sesión, sesión vencida, sin internet).
 - Sección del README "Si tu racha no coincide con tu perfil" con las reglas de GitHub que explican las diferencias.
 
+- Comando `Daily Push: Ideas para un commit` (`dailyPush.ideas`): busca `TODO` y `FIXME` en el proyecto, los muestra en un selector y abre el elegido en su línea.
+- Detección de `TODO` y `FIXME` solo dentro de comentarios, con autor opcional (`TODO(alex): ...`), límites de archivos y tareas, y sin leer binarios ni carpetas generadas.
+
 ### Corregido
 
 - Al arrancar, la extensión espera (hasta 5 segundos) a que Git termine de cargar antes de leer su estado, para no mostrar "nada pendiente" por error.
