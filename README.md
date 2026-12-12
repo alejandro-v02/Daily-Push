@@ -8,7 +8,8 @@ Daily Push se construye día a día. Hoy ya funciona:
 
 - Se activa sola al abrir VS Code.
 - El comando **Daily Push: Revisar mi racha ahora**.
-- Un indicador de racha en la barra de estado, con tooltip y clic.
+- Un indicador de racha en la barra de estado, con tooltip, clic y fondo de advertencia cuando tu racha está en riesgo.
+- Ícono propio de 128×128 y datos del paquete (editor, repositorio, palabras clave).
 - Inicio de sesión con GitHub mediante el login de VS Code.
 - Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
 - Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
@@ -22,7 +23,7 @@ Daily Push se construye día a día. Hoy ya funciona:
 
 Todavía no tiene:
 
-- Ícono, empaquetado ni publicación (días 17 a 21).
+- Empaquetado ni publicación (días 19 a 21).
 
 ## Cómo ejecutar la extensión en desarrollo
 
@@ -84,6 +85,12 @@ Daily Push muestra lo mismo que el calendario de tu perfil de GitHub, así que s
 Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?` (o `Conectar racha` si no hay sesión de GitHub). Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
 
 Cuando recibe datos, el texto pasa a `🔥 12 días` y el tooltip detalla la racha y las contribuciones de hoy, con singular y plural correctos (`1 día`, `1 contribución`).
+
+### Cuando tu racha está en riesgo
+
+Si ya tienes racha, hoy sigues en 0 y ya pasó `dailyPush.horaRecordatorio`, la barra se pinta con el **fondo de advertencia** de tu tema (amarillo en la mayoría) y el tooltip lo dice: `Hoy no has contribuido: tu racha de 12 días está en juego`. En cuanto GitHub registra una contribución, la próxima revisión quita el fondo.
+
+El tooltip también muestra lo pendiente en Git y a qué hora fue la última revisión (`Actualizado a las 20:30`). Sin racha acumulada no hay nada que perder, así que no se pinta la advertencia.
 
 ### Actualización automática
 
@@ -193,6 +200,8 @@ src/
 ├── ideas.ts          Ideas para un commit real: TODO y FIXME, ideas generales y sus selectores
 ├── readme.ts         Plantilla de README y su creación sin sobrescribir
 └── test/             Pruebas que se ejecutan dentro de VS Code
+images/icon.png       Ícono de la extensión (128×128)
+scripts/generar-icono.js   Genera el ícono sin librerías: `node scripts/generar-icono.js`
 ```
 
 ## Pruebas

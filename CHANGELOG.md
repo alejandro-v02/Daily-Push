@@ -36,6 +36,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Ideas generales cuando no hay `TODO` ni `FIXME`: crear un README, agregar `.gitignore` o licencia si faltan, y cinco tareas pequeñas que siempre aplican.
 - Creación de `README.md` con una plantilla en español; nunca sobrescribe uno existente.
 
+- Fondo de advertencia en la barra de estado cuando tienes racha, hoy sigues en 0 y ya pasó la hora del recordatorio; se quita solo al contribuir.
+- El tooltip de la barra explica el riesgo y muestra a qué hora fue la última revisión.
+- Ícono de 128×128 (`images/icon.png`) y el script que lo genera (`scripts/generar-icono.js`).
+- Metadatos del paquete: editor, ícono, banner, repositorio, página de incidencias y palabras clave.
+
 ### Cambiado
 
 - El botón **Ideas para un commit** de los avisos ahora abre el selector de ideas en lugar de mostrar una sugerencia fija.
