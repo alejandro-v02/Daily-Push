@@ -1,6 +1,7 @@
 // Ideas para un commit real: TODOs del código y tareas pequeñas sugeridas.
 // Esta parte lee los comentarios TODO y FIXME; las sugerencias generales llegan el día 16.
 import * as vscode from 'vscode';
+import { crearReadme, ResultadoReadme, tieneReadme } from './readme';
 
 export type EtiquetaPendiente = 'TODO' | 'FIXME';
 
@@ -135,17 +136,108 @@ export function elementoDeSelector(pendiente: Pendiente): ElementoSelector {
 	};
 }
 
+/** Una tarea pequeña que sirve de commit cuando el código no trae TODO ni FIXME. */
+export interface Idea {
+	titulo: string;
+	detalle: string;
+	/** Si la idea se puede hacer sola desde la extensión */
+	accion?: 'crear-readme';
+}
+
+const IDEAS_SIEMPRE: Idea[] = [
+	{
+		titulo: 'Documentar una función',
+		detalle: 'Elige una función sin explicar y escribe un comentario breve de qué hace y qué devuelve.',
+	},
+	{
+		titulo: 'Escribir un test pequeño',
+		detalle: 'Agrega una prueba para un caso límite que hoy nadie comprueba.',
+	},
+	{
+		titulo: 'Mejorar un mensaje de error',
+		detalle: 'Busca un error genérico y explica qué pasó y cómo se arregla.',
+	},
+	{
+		titulo: 'Renombrar algo confuso',
+		detalle: 'Cambia el nombre de una variable o función para que se entienda sola.',
+	},
+	{
+		titulo: 'Borrar código sin usar',
+		detalle: 'Quita una función, import o bloque comentado que ya nadie necesita.',
+	},
+];
+
+/**
+ * Ideas generales para hoy. Las que dependen del proyecto (README, .gitignore, licencia)
+ * van primero, pero solo si ese archivo todavía no existe en la carpeta principal.
+ */
+export function ideasGenerales(nombresEnRaiz: string[]): Idea[] {
+	const nombres = nombresEnRaiz.map((nombre) => nombre.toLowerCase());
+	const ideas: Idea[] = [];
+
+	if (!tieneReadme(nombresEnRaiz)) {
+		ideas.push({
+			titulo: 'Crear un README',
+			detalle: 'Tu proyecto no tiene README: crea uno con una plantilla lista para completar.',
+			accion: 'crear-readme',
+		});
+	}
+	if (!nombres.includes('.gitignore')) {
+		ideas.push({
+			titulo: 'Agregar un .gitignore',
+			detalle: 'Evita subir carpetas como node_modules o archivos de configuración local.',
+		});
+	}
+	if (!nombres.some((nombre) => /^(license|licence)(\.[a-z]+)?$/.test(nombre))) {
+		ideas.push({
+			titulo: 'Agregar una licencia',
+			detalle: 'Un archivo LICENSE dice qué se puede hacer con tu código (por ejemplo MIT).',
+		});
+	}
+
+	return [...ideas, ...IDEAS_SIEMPRE];
+}
+
+export interface ElementoIdea extends vscode.QuickPickItem {
+	idea: Idea;
+}
+
+export function elementoDeIdea(idea: Idea): ElementoIdea {
+	return { label: idea.titulo, detail: idea.detalle, idea };
+}
+
 export interface DependenciasIdeas {
 	origen: OrigenArchivos;
 	hayProyecto: () => boolean;
 	elegir: (elementos: ElementoSelector[], titulo: string) => Thenable<ElementoSelector | undefined>;
 	abrir: (pendiente: Pendiente) => Thenable<unknown>;
 	avisar: (mensaje: string) => unknown;
+	/** Nombres de los archivos y carpetas de la carpeta principal; vacío si no se pueden leer */
+	nombresEnRaiz: () => Promise<string[]>;
+	elegirIdea: (elementos: ElementoIdea[], titulo: string) => Thenable<ElementoIdea | undefined>;
+	crearReadme: () => Promise<ResultadoReadme>;
 }
 
 const REALES: DependenciasIdeas = {
 	origen: origenDelProyecto,
 	hayProyecto: () => (vscode.workspace.workspaceFolders?.length ?? 0) > 0,
+	nombresEnRaiz: async () => {
+		const carpeta = vscode.workspace.workspaceFolders?.[0]?.uri;
+		if (!carpeta) {
+			return [];
+		}
+		try {
+			return (await vscode.workspace.fs.readDirectory(carpeta)).map(([nombre]) => nombre);
+		} catch {
+			return [];
+		}
+	},
+	elegirIdea: (elementos, titulo) =>
+		vscode.window.showQuickPick(elementos, {
+			title: titulo,
+			placeHolder: 'Elige una tarea pequeña para convertirla en el commit de hoy',
+		}),
+	crearReadme: () => crearReadme(),
 	elegir: (elementos, titulo) =>
 		vscode.window.showQuickPick(elementos, {
 			title: titulo,
@@ -161,6 +253,29 @@ const REALES: DependenciasIdeas = {
 	},
 	avisar: (mensaje) => vscode.window.showInformationMessage(mensaje),
 };
+
+/** Sin TODO ni FIXME: propone tareas pequeñas y hace sola la que se pueda (crear el README). */
+async function ofrecerIdeasGenerales(deps: DependenciasIdeas): Promise<void> {
+	const ideas = ideasGenerales(await deps.nombresEnRaiz());
+	const elegida = await deps.elegirIdea(
+		ideas.map(elementoDeIdea),
+		'No encontré TODO ni FIXME: ideas para tu commit de hoy'
+	);
+	if (!elegida) {
+		return;
+	}
+
+	if (elegida.idea.accion === 'crear-readme') {
+		const resultado = await deps.crearReadme();
+		if (resultado === 'creado') {
+			deps.avisar('Daily Push: README.md creado. Complétalo y haz tu commit de hoy.');
+		} else if (resultado === 'error') {
+			deps.avisar('Daily Push: no se pudo crear el README.');
+		}
+		return;
+	}
+	deps.avisar(`Daily Push: ${elegida.idea.titulo}. ${elegida.idea.detalle}`);
+}
 
 /**
  * Comando "Ideas para un commit": lista los TODO y FIXME del proyecto y abre el que elijas.
@@ -186,7 +301,7 @@ export async function mostrarIdeas(
 	}
 
 	if (resultado.pendientes.length === 0) {
-		deps.avisar('Daily Push: no encontré comentarios TODO ni FIXME en tu proyecto.');
+		await ofrecerIdeasGenerales(deps);
 		return undefined;
 	}
 
