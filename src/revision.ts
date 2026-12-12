@@ -2,7 +2,8 @@ import * as vscode from 'vscode';
 import { actualizarBarra, mostrarConectar, mostrarSinConexion, mostrarSinDatos } from './barraEstado';
 import { EstadoGit, leerEstadoGit } from './git';
 import { aplanarDias, obtenerCalendario, recuperarSesion, SemanaDeApi } from './github';
-import { calcularRacha, contribucionesHoy, mapaDeDias } from './racha';
+import { leerConfiguracion } from './configuracion';
+import { calcularRacha, contribucionesHoy, mapaDeDias, rachaEnRiesgo } from './racha';
 
 export type ResultadoRevision =
 	| { tipo: 'sin-sesion' }
@@ -15,9 +16,17 @@ export interface Dependencias {
 	recuperarSesion: () => Thenable<{ accessToken: string } | undefined>;
 	obtenerCalendario: (token: string) => Promise<SemanaDeApi[]>;
 	leerEstadoGit: () => Promise<EstadoGit>;
+	ahora: () => Date;
+	horaRecordatorio: () => string;
 }
 
-const REALES: Dependencias = { recuperarSesion, obtenerCalendario, leerEstadoGit };
+const REALES: Dependencias = {
+	recuperarSesion,
+	obtenerCalendario,
+	leerEstadoGit,
+	ahora: () => new Date(),
+	horaRecordatorio: () => leerConfiguracion().horaRecordatorio,
+};
 
 // Número de la última revisión empezada en cada barra
 const turnos = new WeakMap<vscode.StatusBarItem, number>();
@@ -56,7 +65,13 @@ export async function revisar(
 		const git = await dependencias.leerEstadoGit();
 		const esVigente = vigente();
 		if (esVigente) {
-			actualizarBarra(barra, racha, hoy, git);
+			actualizarBarra(
+				barra,
+				racha,
+				hoy,
+				git,
+				rachaEnRiesgo(racha, hoy, dependencias.horaRecordatorio(), dependencias.ahora())
+			);
 		}
 		return { tipo: 'ok', racha, hoy, git, vigente: esVigente };
 	} catch (error) {

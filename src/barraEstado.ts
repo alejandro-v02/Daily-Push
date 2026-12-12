@@ -22,6 +22,7 @@ export function crearBarraEstado(): vscode.StatusBarItem {
 /** Con sesión de GitHub pero sin datos todavía: racha desconocida, el clic revisa. */
 export function mostrarSinDatos(barra: vscode.StatusBarItem): void {
 	// Los $(...) son íconos integrados de VS Code
+	barra.backgroundColor = undefined;
 	barra.text = '$(flame) Racha: ?';
 	barra.tooltip = 'Daily Push: haz clic para revisar tu racha ahora';
 	// Al hacer clic se ejecuta el comando declarado en package.json
@@ -30,6 +31,7 @@ export function mostrarSinDatos(barra: vscode.StatusBarItem): void {
 
 /** Sin sesión de GitHub: invita a conectar y el clic abre el login. */
 export function mostrarConectar(barra: vscode.StatusBarItem): void {
+	barra.backgroundColor = undefined;
 	barra.text = '$(github) Conectar racha';
 	barra.tooltip = 'Daily Push: haz clic para conectar con GitHub';
 	barra.command = 'dailyPush.conectar';
@@ -37,6 +39,7 @@ export function mostrarConectar(barra: vscode.StatusBarItem): void {
 
 /** No se pudo consultar GitHub: avisa en la barra sin interrumpir; el clic reintenta. */
 export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string): void {
+	barra.backgroundColor = undefined;
 	barra.text = '$(cloud-offline) Racha';
 	barra.tooltip = `Daily Push: ${detalle}\nHaz clic para reintentar`;
 	barra.command = 'dailyPush.revisarAhora';
@@ -45,15 +48,19 @@ export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string)
 /**
  * Muestra la racha actual y las contribuciones de hoy en la barra de estado.
  * Si se indica el estado de Git, el tooltip agrega lo que tienes pendiente.
+ * Con `enRiesgo` la barra se pinta con el fondo de advertencia del tema.
  */
 export function actualizarBarra(
 	barra: vscode.StatusBarItem,
 	racha: number,
 	hoy: number,
-	git: EstadoGit = SIN_PENDIENTES
+	git: EstadoGit = SIN_PENDIENTES,
+	enRiesgo = false
 ): void {
 	const pendientes = describirPendientes(git);
 
+	// El fondo de advertencia es un color del tema: se ve bien en claro y en oscuro
+	barra.backgroundColor = enRiesgo ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
 	barra.text = `$(flame) ${diasEnTexto(racha)}`;
 	barra.tooltip = [
 		`Racha: ${diasEnTexto(racha)}`,
