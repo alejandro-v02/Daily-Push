@@ -2,7 +2,9 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import {
 	buscarPendientes,
+	elementoDeIdea,
 	elementoDeSelector,
+	ideasGenerales,
 	extraerPendientes,
 	LIMITES,
 	mostrarIdeas,
@@ -164,6 +166,49 @@ suite('buscarPendientes', () => {
 	});
 });
 
+suite('ideasGenerales', () => {
+	const titulos = (nombres: string[]) => ideasGenerales(nombres).map((i) => i.titulo);
+
+	test('en un proyecto vacío sugiere primero README, .gitignore y licencia', () => {
+		assert.deepStrictEqual(titulos([]).slice(0, 3), [
+			'Crear un README',
+			'Agregar un .gitignore',
+			'Agregar una licencia',
+		]);
+	});
+
+	test('solo la idea del README se puede hacer sola', () => {
+		const conAccion = ideasGenerales([]).filter((i) => i.accion);
+
+		assert.deepStrictEqual(
+			conAccion.map((i) => i.accion),
+			['crear-readme']
+		);
+	});
+
+	test('no sugiere lo que el proyecto ya tiene', () => {
+		const lista = titulos(['readme.md', '.GITIGNORE', 'LICENSE.txt']);
+
+		assert.ok(!lista.includes('Crear un README'));
+		assert.ok(!lista.includes('Agregar un .gitignore'));
+		assert.ok(!lista.includes('Agregar una licencia'));
+	});
+
+	test('reconoce la grafía LICENCE y siempre incluye ideas generales', () => {
+		const lista = titulos(['README.md', '.gitignore', 'LICENCE']);
+
+		assert.ok(!lista.includes('Agregar una licencia'));
+		assert.ok(lista.length >= 5, 'las ideas generales nunca se acaban');
+	});
+
+	test('el elemento del selector muestra título y detalle', () => {
+		const elemento = elementoDeIdea(ideasGenerales(['README.md', '.gitignore', 'LICENSE'])[0]);
+
+		assert.strictEqual(elemento.label, 'Documentar una función');
+		assert.ok(elemento.detail && elemento.detail.length > 10);
+	});
+});
+
 suite('mostrarIdeas', () => {
 	const pendiente: Pendiente = {
 		...archivoFalso('src/x.ts'),
@@ -201,22 +246,99 @@ suite('mostrarIdeas', () => {
 		assert.strictEqual(avisos.length, 1);
 	});
 
-	test('si no hay TODO ni FIXME lo dice y no abre el selector', async () => {
+	test('si no hay TODO ni FIXME no abre el selector de tareas y ofrece ideas generales', async () => {
+		let selectorDeTareas = false;
+		let ideasOfrecidas: string[] = [];
+		let titulo = '';
+
+		const resultado = await mostrarIdeas({
+			hayProyecto: () => true,
+			origen: origenCon({ 'a.ts': 'const a = 1;' }),
+			nombresEnRaiz: async () => ['README.md', '.gitignore', 'LICENSE'],
+			elegir: async () => {
+				selectorDeTareas = true;
+				return undefined;
+			},
+			elegirIdea: async (elementos, t) => {
+				ideasOfrecidas = elementos.map((e) => e.label);
+				titulo = t;
+				return undefined;
+			},
+		});
+
+		assert.strictEqual(resultado, undefined);
+		assert.strictEqual(selectorDeTareas, false);
+		assert.ok(titulo.includes('No encontré TODO ni FIXME'));
+		assert.ok(ideasOfrecidas.includes('Escribir un test pequeño'));
+	});
+
+	test('elegir "Crear un README" lo crea y lo avisa', async () => {
 		const avisos: string[] = [];
-		let selectorAbierto = false;
+		let creado = 0;
 
 		await mostrarIdeas({
 			hayProyecto: () => true,
-			origen: origenCon({ 'a.ts': 'const a = 1;' }),
-			elegir: async () => {
-				selectorAbierto = true;
-				return undefined;
+			origen: origenCon({}),
+			nombresEnRaiz: async () => ['src'],
+			elegirIdea: async (elementos) => elementos.find((e) => e.idea.accion === 'crear-readme'),
+			crearReadme: async () => {
+				creado++;
+				return 'creado';
 			},
 			avisar: (mensaje) => avisos.push(mensaje),
 		});
 
-		assert.strictEqual(selectorAbierto, false);
-		assert.ok(avisos[0].includes('no encontré'));
+		assert.strictEqual(creado, 1);
+		assert.ok(avisos[0].includes('README.md creado'));
+	});
+
+	test('si crear el README falla, lo dice', async () => {
+		const avisos: string[] = [];
+
+		await mostrarIdeas({
+			hayProyecto: () => true,
+			origen: origenCon({}),
+			nombresEnRaiz: async () => [],
+			elegirIdea: async (elementos) => elementos[0],
+			crearReadme: async () => 'error',
+			avisar: (mensaje) => avisos.push(mensaje),
+		});
+
+		assert.ok(avisos[0].includes('no se pudo crear'));
+	});
+
+	test('elegir otra idea general muestra su detalle sin crear nada', async () => {
+		const avisos: string[] = [];
+		let creado = false;
+
+		await mostrarIdeas({
+			hayProyecto: () => true,
+			origen: origenCon({}),
+			nombresEnRaiz: async () => ['README.md', '.gitignore', 'LICENSE'],
+			elegirIdea: async (elementos) => elementos[0],
+			crearReadme: async () => {
+				creado = true;
+				return 'creado';
+			},
+			avisar: (mensaje) => avisos.push(mensaje),
+		});
+
+		assert.strictEqual(creado, false);
+		assert.ok(avisos[0].includes('Documentar una función'));
+	});
+
+	test('cerrar el selector de ideas sin elegir no hace nada', async () => {
+		const avisos: string[] = [];
+
+		await mostrarIdeas({
+			hayProyecto: () => true,
+			origen: origenCon({}),
+			nombresEnRaiz: async () => [],
+			elegirIdea: async () => undefined,
+			avisar: (mensaje) => avisos.push(mensaje),
+		});
+
+		assert.deepStrictEqual(avisos, []);
 	});
 
 	test('abre en su línea el pendiente que elijas', async () => {
