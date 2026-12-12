@@ -65,13 +65,11 @@ export async function revisar(
 		const git = await dependencias.leerEstadoGit();
 		const esVigente = vigente();
 		if (esVigente) {
-			actualizarBarra(
-				barra,
-				racha,
-				hoy,
-				git,
-				rachaEnRiesgo(racha, hoy, dependencias.horaRecordatorio(), dependencias.ahora())
-			);
+			const ahora = dependencias.ahora();
+			actualizarBarra(barra, racha, hoy, git, {
+				enRiesgo: rachaEnRiesgo(racha, hoy, dependencias.horaRecordatorio(), ahora),
+				actualizadoA: ahora,
+			});
 		}
 		return { tipo: 'ok', racha, hoy, git, vigente: esVigente };
 	} catch (error) {

@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { describirPendientes, EstadoGit, SIN_PENDIENTES } from './git';
+import { horaCorta } from './tiempo';
 
 /** Devuelve "1 día" o "12 días" según la cantidad. */
 export function diasEnTexto(cantidad: number): string {
@@ -45,17 +46,23 @@ export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string)
 	barra.command = 'dailyPush.revisarAhora';
 }
 
+export interface OpcionesBarra {
+	/** Pinta la barra con el fondo de advertencia del tema y lo explica en el tooltip */
+	enRiesgo?: boolean;
+	/** Cuándo se revisó por última vez, para mostrarlo en el tooltip */
+	actualizadoA?: Date;
+}
+
 /**
  * Muestra la racha actual y las contribuciones de hoy en la barra de estado.
  * Si se indica el estado de Git, el tooltip agrega lo que tienes pendiente.
- * Con `enRiesgo` la barra se pinta con el fondo de advertencia del tema.
  */
 export function actualizarBarra(
 	barra: vscode.StatusBarItem,
 	racha: number,
 	hoy: number,
 	git: EstadoGit = SIN_PENDIENTES,
-	enRiesgo = false
+	{ enRiesgo = false, actualizadoA }: OpcionesBarra = {}
 ): void {
 	const pendientes = describirPendientes(git);
 
@@ -63,9 +70,11 @@ export function actualizarBarra(
 	barra.backgroundColor = enRiesgo ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
 	barra.text = `$(flame) ${diasEnTexto(racha)}`;
 	barra.tooltip = [
+		...(enRiesgo ? [`Hoy no has contribuido: tu racha de ${diasEnTexto(racha)} está en juego`] : []),
 		`Racha: ${diasEnTexto(racha)}`,
 		`Hoy: ${contribucionesEnTexto(hoy)}`,
 		...(pendientes.length > 0 ? [`Git: ${pendientes.join(', ')}`] : []),
+		...(actualizadoA ? [`Actualizado a las ${horaCorta(actualizadoA)}`] : []),
 		'Haz clic para revisar ahora',
 	].join('\n');
 }
