@@ -17,4 +17,11 @@ suite('Daily Push', () => {
 		const comandos = await vscode.commands.getCommands(true);
 		assert.ok(comandos.includes('dailyPush.conectar'));
 	});
+
+	test('registra el comando ideas sin ejecutarlo (abriría un selector)', async () => {
+		await vscode.commands.executeCommand('dailyPush.revisarAhora');
+
+		const comandos = await vscode.commands.getCommands(true);
+		assert.ok(comandos.includes('dailyPush.ideas'));
+	});
 });
