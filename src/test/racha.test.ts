@@ -1,6 +1,6 @@
 import * as assert from 'assert';
 import type { Dia } from '../github';
-import { calcularRacha, contribucionesHoy, mapaDeDias } from '../racha';
+import { calcularRacha, contribucionesHoy, mapaDeDias, rachaEnRiesgo } from '../racha';
 
 // "Hoy" fijo para que las pruebas no dependan del día en que se ejecuten
 const HOY = new Date(2026, 11, 6, 21, 0);
@@ -62,5 +62,30 @@ suite('Cálculo de la racha', () => {
 		const dias = mapa(['2026-12-30', 1], ['2026-12-31', 1], ['2027-01-01', 1]);
 
 		assert.strictEqual(calcularRacha(dias, new Date(2027, 0, 1, 23, 59)), 3);
+	});
+});
+
+suite('rachaEnRiesgo', () => {
+	const a = (horas: number, minutos = 0) => new Date(2026, 11, 12, horas, minutos);
+
+	test('hay riesgo con racha, hoy en 0 y pasada la hora del recordatorio', () => {
+		assert.strictEqual(rachaEnRiesgo(5, 0, '20:00', a(20, 0)), true);
+		assert.strictEqual(rachaEnRiesgo(5, 0, '20:00', a(23, 59)), true);
+	});
+
+	test('antes de la hora del recordatorio todavía no hay riesgo', () => {
+		assert.strictEqual(rachaEnRiesgo(5, 0, '20:00', a(19, 59)), false);
+	});
+
+	test('si hoy ya contribuiste no hay riesgo', () => {
+		assert.strictEqual(rachaEnRiesgo(5, 1, '20:00', a(22, 0)), false);
+	});
+
+	test('sin racha acumulada no hay nada que perder', () => {
+		assert.strictEqual(rachaEnRiesgo(0, 0, '20:00', a(22, 0)), false);
+	});
+
+	test('con una hora inválida nunca marca riesgo', () => {
+		assert.strictEqual(rachaEnRiesgo(5, 0, 'nunca', a(22, 0)), false);
 	});
 });

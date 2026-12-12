@@ -1,5 +1,5 @@
 import * as assert from 'assert';
-import { fechaLocal, parsearHora, yaPaso } from '../tiempo';
+import { fechaLocal, horaCorta, parsearHora, yaPaso } from '../tiempo';
 
 suite('Funciones de tiempo', () => {
 	suite('fechaLocal', () => {
@@ -63,5 +63,17 @@ suite('Funciones de tiempo', () => {
 			assert.strictEqual(yaPaso('noche', a(23, 59)), false);
 			assert.strictEqual(yaPaso('25:00', a(23, 59)), false);
 		});
+	});
+});
+
+suite('horaCorta', () => {
+	test('usa dos dígitos en horas y minutos', () => {
+		assert.strictEqual(horaCorta(new Date(2026, 11, 12, 9, 5)), '09:05');
+		assert.strictEqual(horaCorta(new Date(2026, 11, 12, 0, 0)), '00:00');
+	});
+
+	test('usa la hora local de 24 horas', () => {
+		assert.strictEqual(horaCorta(new Date(2026, 11, 12, 21, 30)), '21:30');
+		assert.strictEqual(horaCorta(new Date(2026, 11, 12, 23, 59)), '23:59');
 	});
 });
