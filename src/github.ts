@@ -81,6 +81,21 @@ export class ErrorGitHub extends Error {
 	}
 }
 
+/** Explica en palabras un estado HTTP que no es de éxito. */
+export function mensajeDeEstado(estado: number): string {
+	if (estado === 401) {
+		return 'La sesión de GitHub venció. Vuelve a conectar.';
+	}
+	// GitHub usa 403 y 429 cuando se le pregunta demasiado seguido
+	if (estado === 403 || estado === 429) {
+		return `GitHub rechazó la consulta por ahora (estado ${estado}), casi siempre por su límite de uso. Se reintentará en la próxima revisión.`;
+	}
+	if (estado >= 500) {
+		return `GitHub tiene problemas en este momento (estado ${estado}). Se reintentará en la próxima revisión.`;
+	}
+	return `GitHub respondió con el estado ${estado}.`;
+}
+
 const URL_GRAPHQL = 'https://api.github.com/graphql';
 // Si GitHub no contesta en este tiempo, la consulta se cancela y se trata como falta de conexión
 const ESPERA_MAXIMA_MS = 15_000;
@@ -104,12 +119,7 @@ export async function obtenerCalendario(token: string): Promise<SemanaDeApi[]> {
 	}
 
 	if (!respuesta.ok) {
-		throw new ErrorGitHub(
-			respuesta.status === 401
-				? 'La sesión de GitHub venció. Vuelve a conectar.'
-				: `GitHub respondió con el estado ${respuesta.status}.`,
-			respuesta.status
-		);
+		throw new ErrorGitHub(mensajeDeEstado(respuesta.status), respuesta.status);
 	}
 
 	let cuerpo: RespuestaCalendario;
