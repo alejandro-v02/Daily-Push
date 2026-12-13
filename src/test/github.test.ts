@@ -111,6 +111,24 @@ suite('Conexión con GitHub', () => {
 			});
 		});
 
+		test('el límite de consultas y las caídas se explican en palabras', async () => {
+			const casos: [number, string][] = [
+				[403, 'límite de uso'],
+				[429, 'límite de uso'],
+				[503, 'tiene problemas'],
+			];
+			for (const [estado, esperado] of casos) {
+				simular(async () => respuestaCon({}, estado));
+
+				await assert.rejects(obtenerCalendario('x'), (error) => {
+					assert.ok(error instanceof ErrorGitHub);
+					assert.strictEqual(error.estado, estado);
+					assert.ok(error.message.includes(esperado), error.message);
+					return true;
+				});
+			}
+		});
+
 		test('los errores de GraphQL con estado 200 también fallan', async () => {
 			simular(async () => respuestaCon({ errors: [{ message: 'Algo salió mal' }] }));
 
