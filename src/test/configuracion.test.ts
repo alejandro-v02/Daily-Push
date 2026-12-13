@@ -54,6 +54,15 @@ suite('Configuración de Daily Push', function () {
 		assert.strictEqual(config.horaUltimoAviso, POR_DEFECTO.horaUltimoAviso);
 	});
 
+	test('si las horas están al revés, el primer aviso es el más temprano', async () => {
+		await escribir('horaRecordatorio', '22:30');
+		await escribir('horaUltimoAviso', '21:00');
+
+		const config = leerConfiguracion();
+		assert.strictEqual(config.horaRecordatorio, '21:00');
+		assert.strictEqual(config.horaUltimoAviso, '22:30');
+	});
+
 	test('usa el valor por defecto si el intervalo no es válido', async () => {
 		for (const invalido of [0, -5, 'diez']) {
 			await escribir('intervaloMinutos', invalido);
