@@ -8,3 +8,7 @@ src/**
 **/*.map
 **/*.ts
 **/.vscode-test.*
+
+# Solo lo necesario para ejecutar la extensión
+scripts/**
+out/test/**
