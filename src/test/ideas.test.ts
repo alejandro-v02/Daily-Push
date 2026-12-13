@@ -402,3 +402,36 @@ suite('mostrarIdeas', () => {
 		}
 	});
 });
+
+suite('TODO dentro de cadenas de texto', () => {
+	test('no lista los ejemplos escritos entre comillas', () => {
+		const lineas = [
+			"const a = '// TODO: uno';",
+			'const b = "# FIXME dos";',
+			'const c = `<!-- TODO tres -->`;',
+			"const d = ['// TODO: cuatro', 'x'];",
+			"const e = 'con \\' comilla // TODO cinco';",
+		];
+		for (const linea of lineas) {
+			assert.deepStrictEqual(extraerPendientes(linea), [], `falló con: ${linea}`);
+		}
+	});
+
+	test('sí lista el comentario que va después de una cadena', () => {
+		const [pendiente] = extraerPendientes("const url = 'http://x'; // TODO: usar https");
+
+		assert.strictEqual(pendiente?.texto, 'usar https');
+	});
+
+	test('si hay un ejemplo en una cadena y luego un comentario real, toma el real', () => {
+		const [pendiente] = extraerPendientes("probar('// TODO: falso'); // FIXME: verdadero");
+
+		assert.strictEqual(pendiente?.etiqueta, 'FIXME');
+		assert.strictEqual(pendiente?.texto, 'verdadero');
+	});
+
+	test('un apóstrofo en una palabra no esconde la tarea', () => {
+		assert.strictEqual(extraerPendientes("it's here -- TODO: revisar").length, 1);
+		assert.strictEqual(extraerPendientes(" * el 'modo' rápido // TODO: medir").length, 1);
+	});
+});
