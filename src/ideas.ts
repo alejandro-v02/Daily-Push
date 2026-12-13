@@ -316,12 +316,56 @@ export async function mostrarIdeas(
 	return elegido.pendiente;
 }
 
+// Dónde podría empezar un comentario con una tarea
+const INICIOS = /(?:\/\/|\/\*|\*|#|<!--|--)(?=\s*(?:TODO|FIXME)\b)/g;
+
+/**
+ * Indica si lo que sigue a `antes` (el principio de una línea) queda dentro de una cadena
+ * de texto, como en `const ejemplo = '// TODO: algo'`.
+ */
+function dentroDeCadena(antes: string): boolean {
+	// Las líneas de un bloque /** */ o de un comentario con # ya son comentario desde el principio
+	if (/^\s*(?:\*|#)/.test(antes)) {
+		return false;
+	}
+
+	let comilla = '';
+	for (let i = 0; i < antes.length; i++) {
+		const letra = antes[i];
+		if (comilla) {
+			if (letra === '\\') {
+				i++;
+			} else if (letra === comilla) {
+				comilla = '';
+			}
+		} else if (antes.startsWith('//', i) || antes.startsWith('/*', i)) {
+			return false;
+		} else if (letra === '"' || letra === '`') {
+			comilla = letra;
+		} else if (letra === "'" && !/\p{L}/u.test(antes[i - 1] ?? '')) {
+			// Un apóstrofo pegado a una letra (don't) no abre una cadena
+			comilla = letra;
+		}
+	}
+	return comilla !== '';
+}
+
+/** La primera tarea de la línea que no esté dentro de una cadena de texto. */
+function buscarEnLinea(linea: string): RegExpExecArray | undefined {
+	for (const inicio of linea.matchAll(INICIOS)) {
+		if (!dentroDeCadena(linea.slice(0, inicio.index))) {
+			return PATRON.exec(linea.slice(inicio.index)) ?? undefined;
+		}
+	}
+	return undefined;
+}
+
 /** Busca comentarios TODO y FIXME en el contenido de un archivo, uno como máximo por línea. */
 export function extraerPendientes(contenido: string): PendienteEnTexto[] {
 	const encontrados: PendienteEnTexto[] = [];
 
 	contenido.split(/\r?\n/).forEach((linea, indice) => {
-		const coincidencia = PATRON.exec(linea);
+		const coincidencia = buscarEnLinea(linea);
 		if (!coincidencia) {
 			return;
 		}
