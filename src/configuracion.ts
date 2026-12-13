@@ -24,13 +24,20 @@ function minutosValidos(valor: unknown, porDefecto: number): number {
 /**
  * Lee las opciones `dailyPush.*` que el usuario tiene en este momento.
  * Si alguna está mal escrita en settings.json, usa su valor por defecto.
+ * Si las dos horas están al revés se intercambian: el primer aviso es siempre el más temprano.
  */
 export function leerConfiguracion(): Configuracion {
 	const config = vscode.workspace.getConfiguration('dailyPush');
 
+	// Con el formato HH:MM, ordenar como texto es ordenar por hora
+	const [horaRecordatorio, horaUltimoAviso] = [
+		horaValida(config.get('horaRecordatorio'), POR_DEFECTO.horaRecordatorio),
+		horaValida(config.get('horaUltimoAviso'), POR_DEFECTO.horaUltimoAviso),
+	].sort();
+
 	return {
-		horaRecordatorio: horaValida(config.get('horaRecordatorio'), POR_DEFECTO.horaRecordatorio),
-		horaUltimoAviso: horaValida(config.get('horaUltimoAviso'), POR_DEFECTO.horaUltimoAviso),
+		horaRecordatorio,
+		horaUltimoAviso,
 		intervaloMinutos: minutosValidos(config.get('intervaloMinutos'), POR_DEFECTO.intervaloMinutos),
 	};
 }
