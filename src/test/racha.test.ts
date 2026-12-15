@@ -89,3 +89,31 @@ suite('rachaEnRiesgo', () => {
 		assert.strictEqual(rachaEnRiesgo(5, 0, 'nunca', a(22, 0)), false);
 	});
 });
+
+suite('Racha en los bordes del calendario', () => {
+	const mapaCon = (...fechas: string[]) => mapaDeDias(fechas.map((fecha) => ({ fecha, cantidad: 1 })));
+
+	test('sigue contando al cambiar de año', () => {
+		const mapa = mapaCon('2026-12-30', '2026-12-31', '2027-01-01');
+
+		assert.strictEqual(calcularRacha(mapa, new Date(2027, 0, 1, 10)), 3);
+	});
+
+	test('cuenta el 29 de febrero de un año bisiesto', () => {
+		const mapa = mapaCon('2028-02-28', '2028-02-29', '2028-03-01');
+
+		assert.strictEqual(calcularRacha(mapa, new Date(2028, 2, 1, 0, 0)), 3);
+	});
+
+	test('a las 00:00 la racha de ayer sigue viva', () => {
+		const mapa = mapaCon('2026-12-12', '2026-12-13');
+
+		assert.strictEqual(calcularRacha(mapa, new Date(2026, 11, 14, 0, 0)), 2);
+	});
+
+	test('un día completo sin contribuir la rompe', () => {
+		const mapa = mapaCon('2026-12-11', '2026-12-12');
+
+		assert.strictEqual(calcularRacha(mapa, new Date(2026, 11, 14, 12)), 0);
+	});
+});
