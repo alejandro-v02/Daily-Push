@@ -103,6 +103,14 @@ La racha se revisa:
 
 Las revisiones automáticas no muestran mensajes: solo actualizan la barra. Si no se puede consultar GitHub (sin internet, sin respuesta en 15 segundos u otro error), la barra muestra `☁ Racha` con el detalle en el tooltip y se reintenta en la siguiente revisión o al hacer clic.
 
+Casos especiales:
+
+| Qué pasa | Qué ves | Qué hace el clic |
+| --- | --- | --- |
+| La sesión de GitHub venció | `Reconectar racha` | Pide una sesión nueva |
+| GitHub rechaza la consulta por su límite de uso (403 o 429) | `☁ Racha` con la explicación | Reintenta |
+| GitHub está caído (error 500 o mayor) | `☁ Racha` con la explicación | Reintenta |
+
 ## Recordatorios
 
 Si hoy no tienes contribuciones, Daily Push te avisa:
@@ -132,6 +140,7 @@ Límites a tener en cuenta:
 - Con varias carpetas abiertas, `git push` actúa sobre el repositorio que VS Code elija o te pregunte.
 
 - Cada aviso sale una sola vez al día, aunque reinicies VS Code.
+- Si pones las horas al revés (el último aviso antes que el recordatorio), se intercambian.
 - Si abres VS Code después de la hora del último aviso, solo sale ese.
 - No se avisa sin sesión de GitHub ni sin conexión, porque no se sabe si ya hiciste un commit.
 - Los avisos se evalúan en cada revisión automática, así que pueden llegar hasta `dailyPush.intervaloMinutos` minutos después de la hora.
@@ -145,7 +154,7 @@ Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minu
 
 **Daily Push: Ideas para un commit** (`dailyPush.ideas`, desde la paleta de comandos) busca comentarios `TODO` y `FIXME` en las carpetas que tienes abiertas y los muestra en un selector. Al elegir uno, abre el archivo en esa línea: un buen commit pequeño para hoy.
 
-- Cuenta solo si la etiqueta va en mayúsculas dentro de un comentario (`//`, `/* */`, `*`, `#`, `<!-- -->` o `--`). Una variable `todos` o un texto entre comillas no cuenta.
+- Cuenta solo si la etiqueta va en mayúsculas dentro de un comentario (`//`, `/* */`, `*`, `#`, `<!-- -->` o `--`). Una variable `todos` o un ejemplo escrito dentro de una cadena (`'// TODO: algo'`) no cuenta. La excepción son las cadenas de varias líneas, que no se detectan.
 - Entiende `TODO: algo`, `TODO algo`, `TODO(alex): algo` y `FIXME - algo`.
 - Los `FIXME` salen primero, y luego por archivo y línea.
 - Busca solo en archivos de código y texto (`.ts`, `.js`, `.py`, `.md`, `.json`...), y deja fuera `node_modules`, `.git`, `out`, `dist`, `build` y otras carpetas generadas.

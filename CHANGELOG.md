@@ -47,5 +47,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Corregido
 
+- Un `TODO` escrito dentro de una cadena de texto ya no aparece como tarea.
+- Si las horas de los avisos están al revés, se intercambian para que salgan los dos.
+- El límite de consultas y las caídas de GitHub se explican con palabras.
+- Con la sesión vencida, la barra muestra `Reconectar racha` y el clic pide una sesión nueva.
+
 - Al arrancar, la extensión espera (hasta 5 segundos) a que Git termine de cargar antes de leer su estado, para no mostrar "nada pendiente" por error.
 - Una revisión superada por otra más reciente ya no dispara recordatorios con datos viejos.
