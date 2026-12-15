@@ -1,0 +1,6 @@
+# El repositorio guarda los archivos de texto con saltos de línea LF
+* text=auto eol=lf
+
+# Las imágenes y paquetes no se tocan
+*.png binary
+*.vsix binary
