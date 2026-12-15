@@ -38,6 +38,14 @@ export function mostrarConectar(barra: vscode.StatusBarItem): void {
 	barra.command = 'dailyPush.conectar';
 }
 
+/** La sesión de GitHub venció: el clic pide una nueva, porque reintentar con la misma no sirve. */
+export function mostrarReconectar(barra: vscode.StatusBarItem, detalle: string): void {
+	barra.backgroundColor = undefined;
+	barra.text = '$(github) Reconectar racha';
+	barra.tooltip = `Daily Push: ${detalle}\nHaz clic para iniciar sesión de nuevo`;
+	barra.command = { title: 'Reconectar con GitHub', command: 'dailyPush.conectar', arguments: [true] };
+}
+
 /** No se pudo consultar GitHub: avisa en la barra sin interrumpir; el clic reintenta. */
 export function mostrarSinConexion(barra: vscode.StatusBarItem, detalle: string): void {
 	barra.backgroundColor = undefined;
@@ -69,6 +77,8 @@ export function actualizarBarra(
 	// El fondo de advertencia es un color del tema: se ve bien en claro y en oscuro
 	barra.backgroundColor = enRiesgo ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
 	barra.text = `$(flame) ${diasEnTexto(racha)}`;
+	// Puede venir de "Reconectar": con datos, el clic vuelve a revisar
+	barra.command = 'dailyPush.revisarAhora';
 	barra.tooltip = [
 		...(enRiesgo ? [`Hoy no has contribuido: tu racha de ${diasEnTexto(racha)} está en juego`] : []),
 		`Racha: ${diasEnTexto(racha)}`,

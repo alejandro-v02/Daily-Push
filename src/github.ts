@@ -6,9 +6,15 @@ import * as vscode from 'vscode';
 /** Permiso mínimo: solo leer el perfil y el calendario de contribuciones. */
 export const PERMISOS_GITHUB = ['read:user'];
 
-/** Abre el login de GitHub si hace falta y devuelve la sesión. */
-export function iniciarSesion(): Thenable<vscode.AuthenticationSession> {
-	return vscode.authentication.getSession('github', PERMISOS_GITHUB, { createIfNone: true });
+/**
+ * Abre el login de GitHub si hace falta y devuelve la sesión.
+ * Con `renovar` pide una sesión nueva aunque haya una guardada: hace falta cuando venció.
+ */
+export function iniciarSesion(renovar = false): Thenable<vscode.AuthenticationSession> {
+	// Dos llamadas separadas: así el tipo sabe que las dos siempre devuelven una sesión
+	return renovar
+		? vscode.authentication.getSession('github', PERMISOS_GITHUB, { forceNewSession: true })
+		: vscode.authentication.getSession('github', PERMISOS_GITHUB, { createIfNone: true });
 }
 
 /** Recupera la sesión existente sin mostrar ninguna ventana. Devuelve `undefined` si no hay. */

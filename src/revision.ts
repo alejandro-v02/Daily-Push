@@ -1,7 +1,13 @@
 import * as vscode from 'vscode';
-import { actualizarBarra, mostrarConectar, mostrarSinConexion, mostrarSinDatos } from './barraEstado';
+import {
+	actualizarBarra,
+	mostrarConectar,
+	mostrarReconectar,
+	mostrarSinConexion,
+	mostrarSinDatos,
+} from './barraEstado';
 import { EstadoGit, leerEstadoGit } from './git';
-import { aplanarDias, obtenerCalendario, recuperarSesion, SemanaDeApi } from './github';
+import { aplanarDias, ErrorGitHub, obtenerCalendario, recuperarSesion, SemanaDeApi } from './github';
 import { leerConfiguracion } from './configuracion';
 import { calcularRacha, contribucionesHoy, mapaDeDias, rachaEnRiesgo } from './racha';
 
@@ -76,7 +82,8 @@ export async function revisar(
 		const mensaje = error instanceof Error ? error.message : String(error);
 		console.error('Daily Push:', mensaje);
 		if (vigente()) {
-			mostrarSinConexion(barra, mensaje);
+			const sesionVencida = error instanceof ErrorGitHub && error.estado === 401;
+			(sesionVencida ? mostrarReconectar : mostrarSinConexion)(barra, mensaje);
 		}
 		return { tipo: 'error', mensaje };
 	}

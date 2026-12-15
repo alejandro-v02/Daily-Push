@@ -65,9 +65,10 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	// Abre el login de GitHub de VS Code; el token nunca pasa por nuestro código
-	const conectar = vscode.commands.registerCommand('dailyPush.conectar', async () => {
+	const conectar = vscode.commands.registerCommand('dailyPush.conectar', async (renovar?: unknown) => {
 		try {
-			const sesion = await iniciarSesion();
+			// Solo la barra en "Reconectar" pasa true
+			const sesion = await iniciarSesion(renovar === true);
 			vscode.window.showInformationMessage(`Conectado como ${sesion.account.label}`);
 		} catch {
 			// VS Code rechaza la promesa si el usuario cierra o cancela el login
