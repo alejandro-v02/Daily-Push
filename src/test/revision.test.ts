@@ -1,7 +1,7 @@
 import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { SIN_PENDIENTES } from '../git';
-import type { SemanaDeApi } from '../github';
+import { ErrorGitHub, SemanaDeApi } from '../github';
 import { Dependencias, revisar } from '../revision';
 import { fechaLocal } from '../tiempo';
 
@@ -80,6 +80,28 @@ suite('Revisión de la racha', () => {
 
 			assert.strictEqual(barra.backgroundColor, undefined);
 		});
+	});
+
+	test('con la sesión vencida ofrece reconectar, y al volver a haber datos el clic revisa', async () => {
+		await revisar(barra, {
+			recuperarSesion: async () => SESION,
+			obtenerCalendario: async () => {
+				throw new ErrorGitHub('La sesión de GitHub venció.', 401);
+			},
+		});
+
+		assert.strictEqual(barra.text, '$(github) Reconectar racha');
+		const comando = barra.command as vscode.Command;
+		assert.strictEqual(comando.command, 'dailyPush.conectar');
+		assert.deepStrictEqual(comando.arguments, [true]);
+
+		await revisar(barra, {
+			recuperarSesion: async () => SESION,
+			obtenerCalendario: async () => calendario(1),
+			leerEstadoGit: async () => SIN_PENDIENTES,
+		});
+
+		assert.strictEqual(barra.command, 'dailyPush.revisarAhora');
 	});
 
 	test('sin sesión muestra Conectar y no consulta GitHub', async () => {
