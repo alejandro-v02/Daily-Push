@@ -23,7 +23,21 @@ Daily Push se construye día a día. Hoy ya funciona:
 
 Todavía no tiene:
 
-- Empaquetado ni publicación (días 19 a 21).
+- Publicación en el Marketplace (días 20 y 21).
+
+## Instalar desde un archivo .vsix
+
+Daily Push todavía no está en el Marketplace. Para instalarla en tu VS Code (1.146 o superior):
+
+```bash
+npm install
+npm run package
+code --install-extension daily-push-0.1.0.vsix
+```
+
+`npm run package` compila y genera `daily-push-0.1.0.vsix` en la carpeta del proyecto. También puedes instalarlo desde la vista de Extensiones: menú `...` > **Instalar desde VSIX...**. Después recarga la ventana.
+
+Para quitarla: `code --uninstall-extension alejandro-v02.daily-push`.
 
 ## Cómo ejecutar la extensión en desarrollo
 
@@ -212,6 +226,10 @@ src/
 images/icon.png       Ícono de la extensión (128×128)
 scripts/generar-icono.js   Genera el ícono sin librerías: `node scripts/generar-icono.js`
 ```
+
+## Licencia
+
+[MIT](LICENSE).
 
 ## Pruebas
 
