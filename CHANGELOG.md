@@ -5,8 +5,11 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+## [0.1.0]
+
 ### Agregado
 
+- Licencia MIT y empaquetado como `.vsix` con `npm run package`.
 - Proyecto base de la extensión en TypeScript.
 - Activación automática al terminar de arrancar VS Code.
 - Comando `Daily Push: Revisar mi racha ahora` (`dailyPush.revisarAhora`).
@@ -51,6 +54,5 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 - Si las horas de los avisos están al revés, se intercambian para que salgan los dos.
 - El límite de consultas y las caídas de GitHub se explican con palabras.
 - Con la sesión vencida, la barra muestra `Reconectar racha` y el clic pide una sesión nueva.
-
 - Al arrancar, la extensión espera (hasta 5 segundos) a que Git termine de cargar antes de leer su estado, para no mostrar "nada pendiente" por error.
 - Una revisión superada por otra más reciente ya no dispara recordatorios con datos viejos.
