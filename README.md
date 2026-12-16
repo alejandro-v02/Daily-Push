@@ -23,7 +23,17 @@ Daily Push se construye día a día. Hoy ya funciona:
 
 Todavía no tiene:
 
-- Publicación en el Marketplace (días 20 y 21).
+- Estar publicada en el Marketplace: el paquete y la guía están listos, falta publicar (día 21).
+
+## Instalar desde el Marketplace
+
+Cuando esté publicada, bastará con buscar **Daily Push** en la vista de Extensiones de VS Code, o ejecutar:
+
+```bash
+code --install-extension alejandro-v02.daily-push
+```
+
+Mientras tanto, usa el archivo `.vsix`. Los pasos para publicarla están en `docs/publicar.md`.
 
 ## Instalar desde un archivo .vsix
 

@@ -9,6 +9,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ### Agregado
 
+- Guía para publicar en el Marketplace (`docs/publicar.md`) y script `npm run publicar`, que corre las pruebas antes.
+- Precio, preguntas y más palabras clave en el manifiesto, con pruebas que validan editor, versión, categorías y enlaces antes de publicar.
 - Licencia MIT y empaquetado como `.vsix` con `npm run package`.
 - Proyecto base de la extensión en TypeScript.
 - Activación automática al terminar de arrancar VS Code.
