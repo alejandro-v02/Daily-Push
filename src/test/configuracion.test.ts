@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { leerConfiguracion, POR_DEFECTO } from '../configuracion';
 
-const OPCIONES = ['horaRecordatorio', 'horaUltimoAviso', 'intervaloMinutos'];
+const OPCIONES = ['horaRecordatorio', 'horaUltimoAviso', 'intervaloMinutos', 'metaDiaria'];
 
 async function escribir(opcion: string, valor: unknown) {
 	await vscode.workspace
@@ -30,6 +30,7 @@ suite('Configuración de Daily Push', function () {
 			horaRecordatorio: '20:00',
 			horaUltimoAviso: '21:30',
 			intervaloMinutos: 10,
+			metaDiaria: 1,
 		});
 	});
 
@@ -42,6 +43,7 @@ suite('Configuración de Daily Push', function () {
 			horaRecordatorio: '19:15',
 			horaUltimoAviso: '22:00',
 			intervaloMinutos: 5,
+			metaDiaria: 1,
 		});
 	});
 
@@ -61,6 +63,21 @@ suite('Configuración de Daily Push', function () {
 		const config = leerConfiguracion();
 		assert.strictEqual(config.horaRecordatorio, '21:00');
 		assert.strictEqual(config.horaUltimoAviso, '22:30');
+	});
+
+	test('lee la meta diaria y la limita a 10', async () => {
+		await escribir('metaDiaria', 6);
+		assert.strictEqual(leerConfiguracion().metaDiaria, 6);
+
+		await escribir('metaDiaria', 35);
+		assert.strictEqual(leerConfiguracion().metaDiaria, 10);
+	});
+
+	test('usa la meta por defecto si no es válida', async () => {
+		for (const invalido of [0, -2, 'mucho']) {
+			await escribir('metaDiaria', invalido);
+			assert.strictEqual(leerConfiguracion().metaDiaria, 1);
+		}
 	});
 
 	test('usa el valor por defecto si el intervalo no es válido', async () => {

@@ -27,6 +27,15 @@ suite('Manifiesto del paquete', () => {
 		assert.ok(png.length < 500_000, 'el ícono pesa demasiado para ir dentro del paquete');
 	});
 
+	test('la meta diaria se declara entera, de 1 a 10 y con 1 por defecto', () => {
+		const meta = manifiesto.contributes.configuration.properties['dailyPush.metaDiaria'];
+
+		assert.strictEqual(meta.type, 'integer');
+		assert.strictEqual(meta.minimum, 1);
+		assert.strictEqual(meta.maximum, 10);
+		assert.strictEqual(meta.default, 1);
+	});
+
 	test('declara una licencia y el archivo LICENSE existe', () => {
 		assert.strictEqual(manifiesto.license, 'MIT');
 		assert.ok(fs.readFileSync(path.join(RAIZ, 'LICENSE'), 'utf8').startsWith('MIT License'));
