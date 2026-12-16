@@ -53,6 +53,14 @@
       {
         "command": "dailyPush.ideas",
         "title": "Daily Push: Ideas para un commit"
+      },
+      {
+        "command": "dailyPush.activarRescate",
+        "title": "Daily Push: Activar commit de rescate"
+      },
+      {
+        "command": "dailyPush.desactivarRescate",
+        "title": "Daily Push: Desactivar commit de rescate"
       }
     ],
     "configuration": {
@@ -84,6 +92,13 @@
           "minimum": 1,
           "maximum": 10,
           "markdownDescription": "Cuántas contribuciones reales quieres hacer cada día (de 1 a 10). De 1 a 4 es una meta *constante*; de 5 a 10, *intensiva*. La barra de estado muestra tu avance, por ejemplo `2/5`. Tu racha de GitHub solo necesita 1 al día."
+        },
+        "dailyPush.horaRescate": {
+          "type": "string",
+          "default": "21:00",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "patternErrorMessage": "Usa el formato HH:MM de 24 horas, por ejemplo 21:00.",
+          "markdownDescription": "Hora desde la que el **commit de rescate** hace 1 commit si hoy sigues sin contribuciones. Solo actúa si lo activaste con `Daily Push: Activar commit de rescate` (formato `HH:MM`, 24 horas)."
         }
       }
     }

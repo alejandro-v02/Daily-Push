@@ -8,6 +8,8 @@ export interface Configuracion {
 	intervaloMinutos: number;
 	/** Contribuciones reales que quieres hacer cada día, de 1 a 10 */
 	metaDiaria: number;
+	/** Hora desde la que el commit de rescate actúa, si lo activaste */
+	horaRescate: string;
 }
 
 export const POR_DEFECTO: Readonly<Configuracion> = {
@@ -15,6 +17,7 @@ export const POR_DEFECTO: Readonly<Configuracion> = {
 	horaUltimoAviso: '21:30',
 	intervaloMinutos: 10,
 	metaDiaria: META_POR_DEFECTO,
+	horaRescate: '21:00',
 };
 
 function horaValida(valor: unknown, porDefecto: string): string {
@@ -44,5 +47,6 @@ export function leerConfiguracion(): Configuracion {
 		horaUltimoAviso,
 		intervaloMinutos: minutosValidos(config.get('intervaloMinutos'), POR_DEFECTO.intervaloMinutos),
 		metaDiaria: normalizarMeta(config.get('metaDiaria')),
+		horaRescate: horaValida(config.get('horaRescate'), POR_DEFECTO.horaRescate),
 	};
 }

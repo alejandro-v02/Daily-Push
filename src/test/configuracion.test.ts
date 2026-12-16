@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import * as vscode from 'vscode';
 import { leerConfiguracion, POR_DEFECTO } from '../configuracion';
 
-const OPCIONES = ['horaRecordatorio', 'horaUltimoAviso', 'intervaloMinutos', 'metaDiaria'];
+const OPCIONES = ['horaRecordatorio', 'horaUltimoAviso', 'intervaloMinutos', 'metaDiaria', 'horaRescate'];
 
 async function escribir(opcion: string, valor: unknown) {
 	await vscode.workspace
@@ -31,6 +31,7 @@ suite('Configuración de Daily Push', function () {
 			horaUltimoAviso: '21:30',
 			intervaloMinutos: 10,
 			metaDiaria: 1,
+			horaRescate: '21:00',
 		});
 	});
 
@@ -44,6 +45,7 @@ suite('Configuración de Daily Push', function () {
 			horaUltimoAviso: '22:00',
 			intervaloMinutos: 5,
 			metaDiaria: 1,
+			horaRescate: '21:00',
 		});
 	});
 
