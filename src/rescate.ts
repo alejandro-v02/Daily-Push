@@ -132,6 +132,15 @@ export async function ejecutarRescate(
 		};
 	}
 
+	// Si el remoto va por delante, el push sería rechazado y quedaría un commit suelto en tu equipo
+	const sinTraer = await contarCommits(git, repositorio, `HEAD..origin/${RAMA_RESCATE}`);
+	if (sinTraer) {
+		return {
+			tipo: 'omitido',
+			motivo: `La rama ${RAMA_RESCATE} de ese repositorio está atrasada respecto a GitHub. Haz pull para que el rescate pueda actuar.`,
+		};
+	}
+
 	const fecha = fechaLocal(ahora);
 	const mensaje = `chore: commit automático de Daily Push (${fecha})`;
 	try {

@@ -200,6 +200,7 @@ Para los días en que se te olvida: si llega `dailyPush.horaRescate` (21:00 por 
 - Agrega una línea a `.daily-push/rescate.txt` y hace commit **solo de ese archivo**, aunque tengas otros cambios preparados o a medias (siguen como estaban).
 - Usa la hora real: el commit dice `chore: commit automático de Daily Push (2026-12-16)`. Nunca usa fechas pasadas.
 - Si en ese repositorio tienes **commits sin push**, no hace nada y te avisa: subir el suyo publicaría también los tuyos.
+- Si tu copia está atrasada respecto a GitHub (subiste algo desde otro equipo), no hace commit y te pide un `pull`.
 - Sube a `origin main` sin forzar nada. Si no se puede subir, el commit queda en tu equipo y te avisa para que hagas push luego.
 - Actúa una sola vez al día y te avisa siempre que lo hace.
 

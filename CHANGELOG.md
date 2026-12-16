@@ -8,6 +8,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 ### Corregido
 
 - El commit de rescate ya no puede publicar tus commits sin `push`: si los hay, no actúa y te lo dice.
+- El commit de rescate ya no deja un commit suelto cuando tu copia está atrasada respecto a GitHub.
 
 ## [0.2.0]
 

@@ -174,6 +174,24 @@ suite('Commit de rescate', function () {
 			assert.strictEqual(git(repo, 'rev-list', '--count', 'main'), '2', 'no se agregó otro commit');
 		});
 
+		test('si el remoto va por delante no deja un commit que no se podría subir', async () => {
+			const { repo, remoto } = repositorioConRemoto();
+			// Otro equipo sube un commit al mismo remoto
+			const otro = carpetaTemporal();
+			git(otro, 'clone', '-q', remoto, '.');
+			git(otro, 'config', 'user.email', 'prueba@example.com');
+			git(otro, 'config', 'user.name', 'Prueba');
+			fs.writeFileSync(path.join(otro, 'otro.txt'), 'desde otro equipo\n');
+			git(otro, 'add', '.');
+			git(otro, 'commit', '-q', '-m', 'desde otro equipo');
+			git(otro, 'push', '-q', 'origin', 'main');
+
+			const resultado = await ejecutarRescate(repo);
+
+			assert.ok(resultado.tipo === 'omitido' && resultado.motivo.includes('atrasada'));
+			assert.strictEqual(git(repo, 'rev-list', '--count', 'main'), '1', 'no se hizo commit local');
+		});
+
 		test('en otra rama no hace nada', async () => {
 			const { repo, remoto } = repositorioConRemoto();
 			git(repo, 'checkout', '-q', '-b', 'otra');
