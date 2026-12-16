@@ -16,6 +16,7 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Recordatorios por la noche si no tienes contribuciones, con opción de posponer.
 - Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
 - Cuatro opciones de configuración (horas de los avisos, intervalo de revisión y meta diaria de 1 a 10), validadas.
+- Commit de rescate opcional: si se te olvida, hace 1 commit automático (con la hora real) en un repositorio que autorizaste.
 - Meta diaria con avance en la barra (`2/5`) y dos niveles: constante (1 a 4) e intensivo (5 a 10).
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas; si no hay, propone ideas generales y puede crear un README.
@@ -192,6 +193,25 @@ Límites a tener en cuenta:
 
 Para probarlos sin esperar a la noche: pon `dailyPush.horaRecordatorio` dos minutos adelante y `dailyPush.intervaloMinutos` en `1`. Hace falta que ese día todavía no tengas contribuciones.
 
+## Commit de rescate (opcional)
+
+Para los días en que se te olvida: si llega `dailyPush.horaRescate` (21:00 por defecto), hoy sigues en 0 y tienes una racha que proteger, Daily Push hace **1 commit** en un repositorio que tú autorizaste y lo sube a `main`. Está **desactivado** hasta que lo actives.
+
+**Cómo se activa:** `Ctrl+Shift+P` > **Daily Push: Activar commit de rescate**, eliges la carpeta del repositorio y confirmas en un cuadro que explica lo que va a hacer. Para quitarlo: **Daily Push: Desactivar commit de rescate**.
+
+**Qué hace exactamente:**
+- Agrega una línea a `.daily-push/rescate.txt` y hace commit **solo de ese archivo**, aunque tengas otros cambios preparados o a medias (siguen como estaban).
+- Usa la hora real: el commit dice `chore: commit automático de Daily Push (2026-12-16)`. Nunca usa fechas pasadas.
+- Sube a `origin main` sin forzar nada. Si no se puede subir, el commit queda en tu equipo y te avisa para que hagas push luego.
+- Actúa una sola vez al día y te avisa siempre que lo hace.
+
+**Qué hay que tener claro:**
+- Es un commit automático, **no trabajo tuyo**. Mantiene la racha, pero no demuestra que programaste ese día. Úsalo en un repositorio tuyo, sin sorpresas.
+- **Solo funciona si tu computador está encendido, con VS Code abierto e internet.** Si no hay luz o datos, la extensión no puede hacer nada.
+- Solo repositorios que estén en la rama `main`, con remoto `origin` y con `user.email` configurado: para que GitHub lo cuente, ese correo debe estar asociado a tu cuenta.
+- No actúa si no tienes racha (no hay nada que proteger) ni si hoy ya contribuiste.
+- Si el repositorio es privado, GitHub solo lo cuenta si activaste *Include private contributions on my profile*.
+
 ## Ideas para un commit
 
 **Daily Push: Ideas para un commit** (`dailyPush.ideas`, desde la paleta de comandos) busca comentarios `TODO` y `FIXME` en las carpetas que tienes abiertas y los muestra en un selector. Al elegir uno, abre el archivo en esa línea: un buen commit pequeño para hoy.
@@ -232,6 +252,7 @@ Abre los ajustes (`Ctrl+,`) y busca "Daily Push", o edita `settings.json`:
 | `dailyPush.horaUltimoAviso` | `"21:30"` | Hora del último aviso del día |
 | `dailyPush.intervaloMinutos` | `10` | Cada cuántos minutos se revisa tu racha (mínimo 1) |
 | `dailyPush.metaDiaria` | `1` | Contribuciones reales que quieres hacer cada día, de 1 a 10 |
+| `dailyPush.horaRescate` | `"21:00"` | Hora desde la que actúa el commit de rescate, si lo activaste |
 
 Si escribes a mano un valor inválido en `settings.json`, Daily Push usa el valor por defecto de esa opción. Al cambiar cualquier opción, la extensión muestra un mensaje con los valores actuales.
 
@@ -251,6 +272,8 @@ src/
 ├── git.ts            Estado del Git local: commits sin push, ramas sin publicar y cambios
 ├── ideas.ts          Ideas para un commit real: TODO y FIXME, ideas generales y sus selectores
 ├── readme.ts         Plantilla de README y su creación sin sobrescribir
+├── meta.ts           Meta diaria de 1 a 10 y sus niveles
+├── rescate.ts        Commit de rescate: reglas, validación y commit de un solo archivo
 └── test/             Pruebas que se ejecutan dentro de VS Code
 images/DailyPush-Logo.png   Logo original (2048×2048); no va dentro del paquete
 images/icon.png             Ícono de la extensión (256×256), generado a partir del logo
