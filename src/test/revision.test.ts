@@ -104,6 +104,17 @@ suite('Revisión de la racha', () => {
 		assert.strictEqual(barra.command, 'dailyPush.revisarAhora');
 	});
 
+	test('con una meta diaria mayor que 1 la barra muestra el avance', async () => {
+		await revisar(barra, {
+			recuperarSesion: async () => SESION,
+			obtenerCalendario: async () => calendario(2),
+			leerEstadoGit: async () => SIN_PENDIENTES,
+			metaDiaria: () => 5,
+		});
+
+		assert.strictEqual(barra.text, '$(flame) 1 día · 2/5');
+	});
+
 	test('sin sesión muestra Conectar y no consulta GitHub', async () => {
 		let consultas = 0;
 

@@ -79,6 +79,37 @@ suite('Barra de estado', () => {
 		);
 	});
 
+	test('con meta 1 la barra no cambia', () => {
+		actualizarBarra(barra, 4, 1, undefined, { meta: 1 });
+
+		assert.strictEqual(barra.text, '$(flame) 4 días');
+		assert.ok(!String(barra.tooltip).includes('Meta'));
+	});
+
+	test('con una meta mayor muestra el avance y el nivel', () => {
+		actualizarBarra(barra, 4, 2, undefined, { meta: 5 });
+
+		assert.strictEqual(barra.text, '$(flame) 4 días · 2/5');
+		assert.ok(String(barra.tooltip).includes('Meta de hoy: 2/5 (intensivo)'));
+
+		actualizarBarra(barra, 4, 2, undefined, { meta: 3 });
+		assert.ok(String(barra.tooltip).includes('Meta de hoy: 2/3 (constante)'));
+	});
+
+	test('al cumplir la meta marca el visto y el tooltip lo dice', () => {
+		actualizarBarra(barra, 4, 5, undefined, { meta: 5 });
+
+		assert.strictEqual(barra.text, '$(flame) 4 días · 5/5 $(check)');
+		assert.ok(String(barra.tooltip).includes('Meta de hoy cumplida: 5 (intensivo)'));
+	});
+
+	test('si haces más que la meta, el avance no se pasa de la meta', () => {
+		actualizarBarra(barra, 4, 9, undefined, { meta: 5 });
+
+		assert.strictEqual(barra.text, '$(flame) 4 días · 5/5 $(check)');
+		assert.ok(String(barra.tooltip).includes('Hoy: 9 contribuciones'));
+	});
+
 	test('usa el singular cuando la cantidad es 1', () => {
 		actualizarBarra(barra, 1, 1);
 
