@@ -12,3 +12,4 @@ src/**
 # Solo lo necesario para ejecutar la extensión
 scripts/**
 out/test/**
+docs/**
