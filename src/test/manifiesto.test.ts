@@ -17,12 +17,14 @@ suite('Manifiesto del paquete', () => {
 		}
 	});
 
-	test('el ícono existe y es un PNG de 128x128', () => {
+	test('el ícono existe y es un PNG cuadrado de al menos 128x128', () => {
 		const png = fs.readFileSync(path.join(RAIZ, manifiesto.icon));
 
 		assert.strictEqual(png.toString('ascii', 1, 4), 'PNG');
-		assert.strictEqual(png.readUInt32BE(16), 128);
-		assert.strictEqual(png.readUInt32BE(20), 128);
+		const ancho = png.readUInt32BE(16);
+		assert.strictEqual(png.readUInt32BE(20), ancho, 'el ícono debe ser cuadrado');
+		assert.ok(ancho >= 128, `el Marketplace pide al menos 128 px y tiene ${ancho}`);
+		assert.ok(png.length < 500_000, 'el ícono pesa demasiado para ir dentro del paquete');
 	});
 
 	test('declara una licencia y el archivo LICENSE existe', () => {
