@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- Opción `dailyPush.metaDiaria` (1 a 10, por defecto 1): la barra muestra el avance de hoy (`2/5`) y un visto al cumplirla; el tooltip indica el nivel, constante (1 a 4) o intensivo (5 a 10).
+
 ## [0.1.0]
 
 ### Agregado

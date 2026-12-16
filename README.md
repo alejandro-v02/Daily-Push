@@ -15,7 +15,8 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
 - Recordatorios por la noche si no tienes contribuciones, con opción de posponer.
 - Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
-- Tres opciones de configuración (horas de los avisos e intervalo de revisión), validadas.
+- Cuatro opciones de configuración (horas de los avisos, intervalo de revisión y meta diaria de 1 a 10), validadas.
+- Meta diaria con avance en la barra (`2/5`) y dos niveles: constante (1 a 4) e intensivo (5 a 10).
 - Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
 - El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas; si no hay, propone ideas generales y puede crear un README.
 - El botón **Ideas para un commit** de los avisos abre ese mismo selector.
@@ -109,6 +110,23 @@ Daily Push muestra lo mismo que el calendario de tu perfil de GitHub, así que s
 Al arrancar VS Code aparece a la izquierda de la barra de estado el indicador `🔥 Racha: ?` (o `Conectar racha` si no hay sesión de GitHub). Al pasar el cursor muestra un tooltip, y al hacer clic ejecuta **Daily Push: Revisar mi racha ahora**.
 
 Cuando recibe datos, el texto pasa a `🔥 12 días` y el tooltip detalla la racha y las contribuciones de hoy, con singular y plural correctos (`1 día`, `1 contribución`).
+
+### Meta diaria
+
+Tu racha de GitHub solo necesita **1** contribución al día, pero puedes proponerte más con `dailyPush.metaDiaria`, de **1 a 10** (1 por defecto; si pones más de 10, se queda en 10):
+
+| Meta | Nivel | La barra muestra |
+| --- | --- | --- |
+| 1 | constante | `🔥 12 días` (como siempre) |
+| 2 a 4 | constante | `🔥 12 días · 2/4` |
+| 5 a 10 | intensivo | `🔥 12 días · 3/7` |
+
+Al llegar a la meta aparece un visto (`🔥 12 días · 5/5 ✓`), y el tooltip dice `Meta de hoy cumplida`. El avance sale del calendario de GitHub, así que cuenta **contribuciones reales** y tarda unos minutos en reflejar un push nuevo.
+
+- Daily Push no crea commits por ti: la meta solo mide lo que haces tú.
+- GitHub cuenta commits, pero también pull requests, issues y revisiones, así que el número puede ser mayor que tus commits.
+- Los recordatorios de la noche siguen avisando solo cuando hoy estás en 0, porque eso es lo que protege la racha.
+- El máximo es 10 y no hay planes de pago ni límites por cuenta.
 
 ### Cuando tu racha está en riesgo
 
@@ -213,6 +231,7 @@ Abre los ajustes (`Ctrl+,`) y busca "Daily Push", o edita `settings.json`:
 | `dailyPush.horaRecordatorio` | `"20:00"` | Hora del primer aviso si hoy no tienes contribuciones (`HH:MM`, 24 horas) |
 | `dailyPush.horaUltimoAviso` | `"21:30"` | Hora del último aviso del día |
 | `dailyPush.intervaloMinutos` | `10` | Cada cuántos minutos se revisa tu racha (mínimo 1) |
+| `dailyPush.metaDiaria` | `1` | Contribuciones reales que quieres hacer cada día, de 1 a 10 |
 
 Si escribes a mano un valor inválido en `settings.json`, Daily Push usa el valor por defecto de esa opción. Al cambiar cualquier opción, la extensión muestra un mensaje con los valores actuales.
 
