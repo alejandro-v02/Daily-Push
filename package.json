@@ -77,6 +77,13 @@
           "default": 10,
           "minimum": 1,
           "description": "Cada cuántos minutos Daily Push revisa tu racha en GitHub."
+        },
+        "dailyPush.metaDiaria": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 1,
+          "maximum": 10,
+          "markdownDescription": "Cuántas contribuciones reales quieres hacer cada día (de 1 a 10). De 1 a 4 es una meta *constante*; de 5 a 10, *intensiva*. La barra de estado muestra tu avance, por ejemplo `2/5`. Tu racha de GitHub solo necesita 1 al día."
         }
       }
     }

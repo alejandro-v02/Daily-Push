@@ -1,16 +1,20 @@
 import * as vscode from 'vscode';
+import { META_POR_DEFECTO, normalizarMeta } from './meta';
 import { parsearHora } from './tiempo';
 
 export interface Configuracion {
 	horaRecordatorio: string;
 	horaUltimoAviso: string;
 	intervaloMinutos: number;
+	/** Contribuciones reales que quieres hacer cada día, de 1 a 10 */
+	metaDiaria: number;
 }
 
 export const POR_DEFECTO: Readonly<Configuracion> = {
 	horaRecordatorio: '20:00',
 	horaUltimoAviso: '21:30',
 	intervaloMinutos: 10,
+	metaDiaria: META_POR_DEFECTO,
 };
 
 function horaValida(valor: unknown, porDefecto: string): string {
@@ -39,5 +43,6 @@ export function leerConfiguracion(): Configuracion {
 		horaRecordatorio,
 		horaUltimoAviso,
 		intervaloMinutos: minutosValidos(config.get('intervaloMinutos'), POR_DEFECTO.intervaloMinutos),
+		metaDiaria: normalizarMeta(config.get('metaDiaria')),
 	};
 }
