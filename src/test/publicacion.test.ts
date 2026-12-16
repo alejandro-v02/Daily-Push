@@ -50,8 +50,15 @@ suite('Listo para publicar', () => {
 	});
 
 	test('el README no enlaza a rutas locales que el Marketplace no vería', () => {
-		const enlaces = [...leer('README.md').matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
+		// Lo comentado no se muestra, así que no cuenta
+		const visible = leer('README.md').replace(/<!--[\s\S]*?-->/g, '');
+		const enlaces = [...visible.matchAll(/\]\(([^)]+)\)/g)].map((m) => m[1]);
 		for (const enlace of enlaces) {
+			// vsce convierte las rutas de imágenes en direcciones del repositorio, si el archivo existe
+			if (enlace.startsWith('images/')) {
+				assert.ok(fs.existsSync(path.join(RAIZ, enlace)), `no existe la imagen ${enlace}`);
+				continue;
+			}
 			assert.ok(
 				/^(https:\/\/|#|LICENSE$)/.test(enlace),
 				`enlace que podría romperse en el Marketplace: ${enlace}`
