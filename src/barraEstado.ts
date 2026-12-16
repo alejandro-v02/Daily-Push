@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { describirPendientes, EstadoGit, SIN_PENDIENTES } from './git';
+import { META_POR_DEFECTO, metaCumplida, nivelDeMeta, progresoEnTexto } from './meta';
 import { horaCorta } from './tiempo';
 
 /** Devuelve "1 día" o "12 días" según la cantidad. */
@@ -59,6 +60,8 @@ export interface OpcionesBarra {
 	enRiesgo?: boolean;
 	/** Cuándo se revisó por última vez, para mostrarlo en el tooltip */
 	actualizadoA?: Date;
+	/** Meta diaria de contribuciones (1 a 10). Con más de 1, la barra muestra el avance. */
+	meta?: number;
 }
 
 /**
@@ -70,19 +73,28 @@ export function actualizarBarra(
 	racha: number,
 	hoy: number,
 	git: EstadoGit = SIN_PENDIENTES,
-	{ enRiesgo = false, actualizadoA }: OpcionesBarra = {}
+	{ enRiesgo = false, actualizadoA, meta = META_POR_DEFECTO }: OpcionesBarra = {}
 ): void {
 	const pendientes = describirPendientes(git);
 
 	// El fondo de advertencia es un color del tema: se ve bien en claro y en oscuro
 	barra.backgroundColor = enRiesgo ? new vscode.ThemeColor('statusBarItem.warningBackground') : undefined;
-	barra.text = `$(flame) ${diasEnTexto(racha)}`;
+	// Con la meta en 1 (lo mismo que la racha) no hay nada más que mostrar
+	const avance = meta > 1 ? ` · ${progresoEnTexto(hoy, meta)}${metaCumplida(hoy, meta) ? ' $(check)' : ''}` : '';
+	barra.text = `$(flame) ${diasEnTexto(racha)}${avance}`;
 	// Puede venir de "Reconectar": con datos, el clic vuelve a revisar
 	barra.command = 'dailyPush.revisarAhora';
 	barra.tooltip = [
 		...(enRiesgo ? [`Hoy no has contribuido: tu racha de ${diasEnTexto(racha)} está en juego`] : []),
 		`Racha: ${diasEnTexto(racha)}`,
 		`Hoy: ${contribucionesEnTexto(hoy)}`,
+		...(meta > 1
+			? [
+					metaCumplida(hoy, meta)
+						? `Meta de hoy cumplida: ${meta} (${nivelDeMeta(meta)})`
+						: `Meta de hoy: ${progresoEnTexto(hoy, meta)} (${nivelDeMeta(meta)})`,
+				]
+			: []),
 		...(pendientes.length > 0 ? [`Git: ${pendientes.join(', ')}`] : []),
 		...(actualizadoA ? [`Actualizado a las ${horaCorta(actualizadoA)}`] : []),
 		'Haz clic para revisar ahora',

@@ -24,6 +24,7 @@ export interface Dependencias {
 	leerEstadoGit: () => Promise<EstadoGit>;
 	ahora: () => Date;
 	horaRecordatorio: () => string;
+	metaDiaria: () => number;
 }
 
 const REALES: Dependencias = {
@@ -32,6 +33,7 @@ const REALES: Dependencias = {
 	leerEstadoGit,
 	ahora: () => new Date(),
 	horaRecordatorio: () => leerConfiguracion().horaRecordatorio,
+	metaDiaria: () => leerConfiguracion().metaDiaria,
 };
 
 // Número de la última revisión empezada en cada barra
@@ -75,6 +77,7 @@ export async function revisar(
 			actualizarBarra(barra, racha, hoy, git, {
 				enRiesgo: rachaEnRiesgo(racha, hoy, dependencias.horaRecordatorio(), ahora),
 				actualizadoA: ahora,
+				meta: dependencias.metaDiaria(),
 			});
 		}
 		return { tipo: 'ok', racha, hoy, git, vigente: esVigente };
