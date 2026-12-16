@@ -41,10 +41,10 @@ Daily Push todavía no está en el Marketplace. Para instalarla en tu VS Code (1
 ```bash
 npm install
 npm run package
-code --install-extension daily-push-0.1.0.vsix
+code --install-extension daily-push-0.2.0.vsix
 ```
 
-`npm run package` compila y genera `daily-push-0.1.0.vsix` en la carpeta del proyecto. También puedes instalarlo desde la vista de Extensiones: menú `...` > **Instalar desde VSIX...**. Después recarga la ventana.
+`npm run package` compila y genera `daily-push-0.2.0.vsix` en la carpeta del proyecto. También puedes instalarlo desde la vista de Extensiones: menú `...` > **Instalar desde VSIX...**. Después recarga la ventana.
 
 Para quitarla: `code --uninstall-extension alejandro-v02.daily-push`.
 
