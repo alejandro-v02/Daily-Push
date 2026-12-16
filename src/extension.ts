@@ -3,6 +3,7 @@ import { Avisos } from './avisos';
 import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEstado';
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion } from './github';
+import { progresoEnTexto } from './meta';
 import { mostrarIdeas } from './ideas';
 import { revisar } from './revision';
 import { iniciarTemporizador } from './temporizador';
@@ -58,8 +59,10 @@ export function activate(context: vscode.ExtensionContext) {
 		} else if (resultado.tipo === 'error') {
 			vscode.window.showErrorMessage(`Daily Push: ${resultado.mensaje}`);
 		} else {
+			const { metaDiaria } = leerConfiguracion();
+			const meta = metaDiaria > 1 ? ` Meta: ${progresoEnTexto(resultado.hoy, metaDiaria)}.` : '';
 			vscode.window.showInformationMessage(
-				`Daily Push: racha de ${diasEnTexto(resultado.racha)}. Hoy: ${contribucionesEnTexto(resultado.hoy)}.`
+				`Daily Push: racha de ${diasEnTexto(resultado.racha)}. Hoy: ${contribucionesEnTexto(resultado.hoy)}.${meta}`
 			);
 		}
 	});
@@ -100,9 +103,9 @@ export function activate(context: vscode.ExtensionContext) {
 			temporizador = nuevoTemporizador();
 		}
 
-		const { horaRecordatorio, horaUltimoAviso, intervaloMinutos } = leerConfiguracion();
+		const { horaRecordatorio, horaUltimoAviso, intervaloMinutos, metaDiaria } = leerConfiguracion();
 		vscode.window.showInformationMessage(
-			`Daily Push: recordatorio a las ${horaRecordatorio}, último aviso a las ${horaUltimoAviso}, revisión cada ${intervaloMinutos} min.`
+			`Daily Push: recordatorio a las ${horaRecordatorio}, último aviso a las ${horaUltimoAviso}, revisión cada ${intervaloMinutos} min, meta de ${metaDiaria} al día.`
 		);
 	});
 
