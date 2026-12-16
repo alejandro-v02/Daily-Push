@@ -4,6 +4,14 @@ import { contribucionesEnTexto, crearBarraEstado, diasEnTexto } from './barraEst
 import { leerConfiguracion } from './configuracion';
 import { iniciarSesion } from './github';
 import { progresoEnTexto } from './meta';
+import {
+	ARCHIVO_RESCATE,
+	evaluarRescate,
+	guardarRepositorio,
+	RAMA_RESCATE,
+	ResultadoRescate,
+	validarRepositorio,
+} from './rescate';
 import { mostrarIdeas } from './ideas';
 import { revisar } from './revision';
 import { iniciarTemporizador } from './temporizador';
@@ -21,6 +29,24 @@ export function activate(context: vscode.ExtensionContext) {
 		const resultado = await revisar(barra);
 		if (resultado.tipo === 'ok' && resultado.vigente) {
 			avisos.evaluar(resultado, leerConfiguracion(), resultado.git);
+			rescatar(resultado.racha, resultado.hoy);
+		}
+	};
+
+	// Commit de rescate: solo actúa si el usuario autorizó un repositorio (ver los comandos de abajo)
+	const rescatar = async (racha: number, hoy: number) => {
+		const resultado = await evaluarRescate({
+			memoria: context.globalState,
+			racha,
+			hoy,
+			horaRescate: leerConfiguracion().horaRescate,
+		});
+		if (resultado) {
+			avisarRescate(resultado);
+			if (resultado.tipo === 'ok') {
+				clearTimeout(revisionTrasPush);
+				revisionTrasPush = setTimeout(revisarYAvisar, 5_000);
+			}
 		}
 	};
 
@@ -81,6 +107,50 @@ export function activate(context: vscode.ExtensionContext) {
 		}
 	});
 
+	// El rescate solo se activa con el permiso explícito del usuario sobre UN repositorio
+	const activarRescate = vscode.commands.registerCommand('dailyPush.activarRescate', async () => {
+		const carpetas = await vscode.window.showOpenDialog({
+			canSelectFiles: false,
+			canSelectFolders: true,
+			canSelectMany: false,
+			openLabel: 'Autorizar este repositorio',
+			title: 'Elige el repositorio donde Daily Push puede hacer el commit de rescate',
+		});
+		const carpeta = carpetas?.[0]?.fsPath;
+		if (!carpeta) {
+			return;
+		}
+		const validacion = await validarRepositorio(carpeta);
+		if (!validacion.ok) {
+			vscode.window.showWarningMessage(`Daily Push: ${validacion.motivo}`);
+			return;
+		}
+		const { horaRescate } = leerConfiguracion();
+		const respuesta = await vscode.window.showWarningMessage(
+			`¿Autorizas a Daily Push a hacer 1 commit automático al día en "${carpeta}"?`,
+			{
+				modal: true,
+				detail:
+					`Si a las ${horaRescate} sigues sin contribuciones y tienes una racha, agregará una línea a ${ARCHIVO_RESCATE}, ` +
+					`hará commit solo de ese archivo y lo subirá a la rama ${RAMA_RESCATE}. ` +
+					'Usa la hora real: nunca fechas pasadas. Nunca toca otros archivos ni fuerza nada. Puedes desactivarlo cuando quieras.',
+			},
+			'Autorizar'
+		);
+		if (respuesta !== 'Autorizar') {
+			return;
+		}
+		await guardarRepositorio(context.globalState, carpeta);
+		vscode.window.showInformationMessage(
+			`Daily Push: commit de rescate activado en ${carpeta}. Para quitarlo: «Daily Push: Desactivar commit de rescate».`
+		);
+	});
+
+	const desactivarRescate = vscode.commands.registerCommand('dailyPush.desactivarRescate', async () => {
+		await guardarRepositorio(context.globalState, undefined);
+		vscode.window.showInformationMessage('Daily Push: commit de rescate desactivado.');
+	});
+
 	// Lista los TODO y FIXME del proyecto para elegir qué convertir en un commit
 	const ideas = vscode.commands.registerCommand('dailyPush.ideas', () => mostrarIdeas());
 
@@ -118,9 +188,28 @@ export function activate(context: vscode.ExtensionContext) {
 		revisarAhora,
 		conectar,
 		ideas,
+		activarRescate,
+		desactivarRescate,
 		alCambiarSesion,
 		alCambiarConfiguracion
 	);
+}
+
+/** Cuenta al usuario lo que hizo el commit de rescate, para que nada pase en silencio. */
+function avisarRescate(resultado: ResultadoRescate): void {
+	if (resultado.tipo === 'ok') {
+		vscode.window.showInformationMessage(
+			'Daily Push: hoy no tenías contribuciones, así que hizo 1 commit de rescate y lo subió a main. Es un commit automático, no trabajo tuyo.'
+		);
+	} else if (resultado.tipo === 'no-subido') {
+		vscode.window.showWarningMessage(
+			`Daily Push: el commit de rescate se hizo en tu equipo pero no se pudo subir (${resultado.mensaje}). Haz push cuando tengas conexión.`
+		);
+	} else if (resultado.tipo === 'omitido') {
+		vscode.window.showWarningMessage(`Daily Push: no se hizo el commit de rescate. ${resultado.motivo}`);
+	} else {
+		vscode.window.showErrorMessage(`Daily Push: falló el commit de rescate. ${resultado.mensaje}`);
+	}
 }
 
 export function deactivate() {}
