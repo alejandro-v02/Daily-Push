@@ -5,6 +5,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+## [0.2.0]
+
 ### Agregado
 
 - Commit de rescate opcional (`Daily Push: Activar commit de rescate`): a la hora `dailyPush.horaRescate`, si hoy sigues en 0 y tienes racha, hace 1 commit de un solo archivo (`.daily-push/rescate.txt`) con la hora real en el repositorio autorizado y lo sube a `main`. Desactivado por defecto, una vez al día y siempre avisando.
