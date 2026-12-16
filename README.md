@@ -9,7 +9,7 @@ Daily Push se construye día a día. Hoy ya funciona:
 - Se activa sola al abrir VS Code.
 - El comando **Daily Push: Revisar mi racha ahora**.
 - Un indicador de racha en la barra de estado, con tooltip, clic y fondo de advertencia cuando tu racha está en riesgo.
-- Ícono propio de 128×128 y datos del paquete (editor, repositorio, palabras clave).
+- Logo propio: una llama verde con el símbolo de Git, en los colores de la racha de GitHub, y datos del paquete (editor, repositorio, palabras clave).
 - Inicio de sesión con GitHub mediante el login de VS Code.
 - Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
 - Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
@@ -233,8 +233,9 @@ src/
 ├── ideas.ts          Ideas para un commit real: TODO y FIXME, ideas generales y sus selectores
 ├── readme.ts         Plantilla de README y su creación sin sobrescribir
 └── test/             Pruebas que se ejecutan dentro de VS Code
-images/icon.png       Ícono de la extensión (128×128)
-scripts/generar-icono.js   Genera el ícono sin librerías: `node scripts/generar-icono.js`
+images/DailyPush-Logo.png   Logo original (2048×2048); no va dentro del paquete
+images/icon.png             Ícono de la extensión (256×256), generado a partir del logo
+scripts/generar-icono.ps1   Regenera el ícono en Windows: `powershell -File scripts/generar-icono.ps1`
 ```
 
 ## Licencia

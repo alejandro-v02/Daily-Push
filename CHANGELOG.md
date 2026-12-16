@@ -43,8 +43,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Fondo de advertencia en la barra de estado cuando tienes racha, hoy sigues en 0 y ya pasó la hora del recordatorio; se quita solo al contribuir.
 - El tooltip de la barra explica el riesgo y muestra a qué hora fue la última revisión.
-- Ícono de 128×128 (`images/icon.png`) y el script que lo genera (`scripts/generar-icono.js`).
-- Metadatos del paquete: editor, ícono, banner, repositorio, página de incidencias y palabras clave.
+- Logo de una llama verde con el símbolo de Git (`images/DailyPush-Logo.png`) e ícono de 256×256 (`images/icon.png`) generado con `scripts/generar-icono.ps1`.
+- Metadatos del paquete: editor, ícono, banner (negro de GitHub), repositorio, página de incidencias y palabras clave.
 
 ### Cambiado
 
