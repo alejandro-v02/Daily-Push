@@ -121,7 +121,7 @@ Tu racha de GitHub solo necesita **1** contribución al día, pero puedes propon
 
 Al llegar a la meta aparece un visto (`🔥 12 días · 5/5 ✓`), y el tooltip dice `Meta de hoy cumplida`. El avance sale del calendario de GitHub, así que cuenta **contribuciones reales** y tarda unos minutos en reflejar un push nuevo.
 
-- Daily Push no crea commits por ti: la meta solo mide lo que haces tú.
+- La meta solo mide lo que haces tú. El único commit que Daily Push puede hacer sola es el [de rescate](#commit-de-rescate-opcional), que es opcional y nunca más de uno al día.
 - GitHub cuenta commits, pero también pull requests, issues y revisiones, así que el número puede ser mayor que tus commits.
 - Los recordatorios de la noche siguen avisando solo cuando hoy estás en 0, porque eso es lo que protege la racha.
 - El máximo es 10 y no hay planes de pago ni límites por cuenta.
