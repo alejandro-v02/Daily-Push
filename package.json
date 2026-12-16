@@ -24,7 +24,11 @@
     "streak",
     "commits",
     "contributions",
-    "recordatorio"
+    "recordatorio",
+    "git",
+    "push",
+    "reminder",
+    "productivity"
   ],
   "engines": {
     "vscode": "^1.146.0"
@@ -101,5 +105,7 @@
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
-  }
+  },
+  "pricing": "Free",
+  "qna": "marketplace"
 }
