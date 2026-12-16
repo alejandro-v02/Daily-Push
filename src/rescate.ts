@@ -82,6 +82,12 @@ export type ResultadoRescate =
 	| { tipo: 'omitido'; motivo: string }
 	| { tipo: 'error'; mensaje: string };
 
+/** Cuántos commits hay en un rango como "origin/main..HEAD"; `undefined` si no se puede saber. */
+async function contarCommits(git: EjecutarGit, repositorio: string, rango: string): Promise<number | undefined> {
+	const salida = await git(['rev-list', '--count', rango], repositorio).catch(() => '');
+	return salida === '' ? undefined : Number(salida);
+}
+
 export interface DependenciasRescate {
 	git: EjecutarGit;
 	/** Agrega una línea a un archivo, creando la carpeta si hace falta */
@@ -110,6 +116,20 @@ export async function ejecutarRescate(
 	const validacion = await validarRepositorio(repositorio, git);
 	if (!validacion.ok) {
 		return { tipo: 'omitido', motivo: validacion.motivo };
+	}
+
+	// `push` sube la rama entera: con commits tuyos sin publicar, se irían junto al de rescate.
+	// Se trae antes lo último del remoto; sin conexión se compara con lo último que se conocía.
+	await git(['fetch', 'origin', RAMA_RESCATE], repositorio).catch(() => '');
+	const sinSubir = await contarCommits(git, repositorio, `origin/${RAMA_RESCATE}..HEAD`);
+	if (sinSubir === undefined) {
+		return { tipo: 'omitido', motivo: `La rama ${RAMA_RESCATE} nunca se ha subido: publícala tú primero.` };
+	}
+	if (sinSubir > 0) {
+		return {
+			tipo: 'omitido',
+			motivo: 'Tienes commits sin push en ese repositorio. Súbelos tú: ya cuentan para tu racha y no se publican sin tu permiso.',
+		};
 	}
 
 	const fecha = fechaLocal(ahora);

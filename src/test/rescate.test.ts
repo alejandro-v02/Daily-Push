@@ -161,6 +161,19 @@ suite('Commit de rescate', function () {
 			assert.strictEqual(git(repo, 'rev-list', '--count', 'main'), '2', 'el commit quedó en tu equipo');
 		});
 
+		test('con commits tuyos sin push no hace nada: no los publica por ti', async () => {
+			const { repo, remoto } = repositorioConRemoto();
+			fs.writeFileSync(path.join(repo, 'borrador.txt'), 'a medias\n');
+			git(repo, 'add', '.');
+			git(repo, 'commit', '-q', '-m', 'trabajo a medias');
+
+			const resultado = await ejecutarRescate(repo);
+
+			assert.ok(resultado.tipo === 'omitido' && resultado.motivo.includes('sin push'));
+			assert.strictEqual(git(remoto, 'rev-list', '--count', 'main'), '1', 'nada se publicó');
+			assert.strictEqual(git(repo, 'rev-list', '--count', 'main'), '2', 'no se agregó otro commit');
+		});
+
 		test('en otra rama no hace nada', async () => {
 			const { repo, remoto } = repositorioConRemoto();
 			git(repo, 'checkout', '-q', '-b', 'otra');

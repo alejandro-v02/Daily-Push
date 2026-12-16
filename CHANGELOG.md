@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Corregido
+
+- El commit de rescate ya no puede publicar tus commits sin `push`: si los hay, no actúa y te lo dice.
+
 ## [0.2.0]
 
 ### Agregado
