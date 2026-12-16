@@ -1,6 +1,7 @@
 import { execFile } from 'child_process';
 import { mkdir, appendFile } from 'fs/promises';
 import * as path from 'path';
+import type { Memoria } from './avisos';
 import { fechaLocal, horaCorta, yaPaso } from './tiempo';
 
 // Commit de rescate: si a la hora elegida sigues sin contribuciones y tienes racha, Daily Push
@@ -130,4 +131,53 @@ export async function ejecutarRescate(
 		return { tipo: 'no-subido', mensaje: error instanceof Error ? error.message : String(error) };
 	}
 	return { tipo: 'ok' };
+}
+
+const CLAVE_RESCATE = 'dailyPush.rescate';
+
+interface GuardadoRescate {
+	/** El repositorio que autorizaste; si no hay, el rescate está desactivado */
+	repositorio?: string;
+	ultimoIntento?: string;
+}
+
+export function leerRescate(memoria: Memoria): GuardadoRescate {
+	return memoria.get<GuardadoRescate>(CLAVE_RESCATE) ?? {};
+}
+
+/** Autoriza un repositorio (o desactiva el rescate si es `undefined`). */
+export async function guardarRepositorio(memoria: Memoria, repositorio: string | undefined): Promise<void> {
+	await memoria.update(CLAVE_RESCATE, { ...leerRescate(memoria), repositorio });
+}
+
+export interface EntradaEvaluacion {
+	memoria: Memoria;
+	racha: number;
+	hoy: number;
+	horaRescate: string;
+	ahora?: Date;
+	rescatar?: (repositorio: string, ahora: Date) => Promise<ResultadoRescate>;
+}
+
+/**
+ * Se llama en cada revisión. Si toca, hace el rescate; si no, devuelve `undefined`.
+ * Se anota el intento ANTES de actuar: aunque algo falle, no se repite en el mismo día
+ * (así nunca salen dos commits).
+ */
+export async function evaluarRescate(entrada: EntradaEvaluacion): Promise<ResultadoRescate | undefined> {
+	const ahora = entrada.ahora ?? new Date();
+	const guardado = leerRescate(entrada.memoria);
+	const toca = debeRescatar({
+		repositorio: guardado.repositorio,
+		hoy: entrada.hoy,
+		racha: entrada.racha,
+		ahora,
+		horaRescate: entrada.horaRescate,
+		ultimoIntento: guardado.ultimoIntento,
+	});
+	if (!toca || !guardado.repositorio) {
+		return undefined;
+	}
+	await entrada.memoria.update(CLAVE_RESCATE, { ...guardado, ultimoIntento: fechaLocal(ahora) });
+	return (entrada.rescatar ?? ((repo, fecha) => ejecutarRescate(repo, fecha)))(guardado.repositorio, ahora);
 }
