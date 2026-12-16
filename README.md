@@ -1,31 +1,28 @@
 # Daily Push
 
-Daily Push es una extensión de VS Code que te avisa en la noche si no has subido nada a GitHub y te ayuda a hacer un commit real.
+![Logo de Daily Push: una llama verde con el símbolo de Git](images/icon.png)
+
+**No pierdas tu racha de GitHub por olvido.** Daily Push es una extensión de VS Code que muestra tu racha real en la barra de estado, te avisa en la noche si no has subido nada y te ayuda a hacer un commit de verdad.
+
+<!-- GIF de demostración: grábalo siguiendo docs/grabar-gif.md, guárdalo en images/demo.gif y quita los signos de comentario
+![Daily Push en acción](images/demo.gif)
+-->
+
+## Qué hace
+
+| Función | Qué consigues |
+| --- | --- |
+| Racha en la barra | Tus días seguidos y las contribuciones de hoy, leídos de tu calendario de GitHub |
+| Aviso de riesgo | La barra se pone amarilla si tienes racha y hoy sigues en 0 |
+| Recordatorios | Aviso en la noche, con posponer y último aviso, sin repetirse |
+| Estado de Git | Detecta commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para resolverlos |
+| Ideas para un commit | Lista tus `TODO` y `FIXME`; si no hay, propone tareas y puede crear un README |
+| Meta diaria | De 1 a 10 contribuciones, con avance en la barra (`2/5`) |
+| Commit de rescate (opcional) | Si se te olvida, hace 1 commit automático en un repositorio que autorizaste |
 
 ## Estado del proyecto
 
-Daily Push se construye día a día. Hoy ya funciona:
-
-- Se activa sola al abrir VS Code.
-- El comando **Daily Push: Revisar mi racha ahora**.
-- Un indicador de racha en la barra de estado, con tooltip, clic y fondo de advertencia cuando tu racha está en riesgo.
-- Logo propio: una llama verde con el símbolo de Git, en los colores de la racha de GitHub, y datos del paquete (editor, repositorio, palabras clave).
-- Inicio de sesión con GitHub mediante el login de VS Code.
-- Tu racha real y las contribuciones de hoy, calculadas con tu calendario de GitHub.
-- Actualización automática cada pocos minutos, con aviso en la barra si no hay conexión.
-- Recordatorios por la noche si no tienes contribuciones, con opción de posponer.
-- Detección de commits sin `push`, ramas sin publicar y cambios sin commitear, con botones para actuar.
-- Cuatro opciones de configuración (horas de los avisos, intervalo de revisión y meta diaria de 1 a 10), validadas.
-- Commit de rescate opcional: si se te olvida, hace 1 commit automático (con la hora real) en un repositorio que autorizaste.
-- Meta diaria con avance en la barra (`2/5`) y dos niveles: constante (1 a 4) e intensivo (5 a 10).
-- Funciones de fecha y hora local (`fechaLocal`, `parsearHora`, `yaPaso`).
-- El comando **Daily Push: Ideas para un commit**, que lista los `TODO` y `FIXME` de tu código y abre el que elijas; si no hay, propone ideas generales y puede crear un README.
-- El botón **Ideas para un commit** de los avisos abre ese mismo selector.
-- Pruebas automáticas dentro de VS Code.
-
-Todavía no tiene:
-
-- Estar publicada en el Marketplace: el paquete y la guía están listos, falta publicar (día 21).
+Funciona y se instala desde un archivo `.vsix`. **Todavía no está publicada en el Marketplace**: el paquete y la guía para hacerlo están listos.
 
 ## Instalar desde el Marketplace
 
