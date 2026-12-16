@@ -277,6 +277,20 @@ images/icon.png             Ícono de la extensión (256×256), generado a parti
 scripts/generar-icono.ps1   Regenera el ícono en Windows: `powershell -File scripts/generar-icono.ps1`
 ```
 
+## Cómo está hecha
+
+- **TypeScript** sobre la API de VS Code, sin dependencias en tiempo de ejecución.
+- **GitHub GraphQL** para el calendario de contribuciones. El inicio de sesión lo gestiona VS Code con el permiso mínimo `read:user`; la extensión no guarda el token.
+- **Git local** mediante la extensión Git integrada de VS Code. El commit de rescate llama a `git` sin shell y solo sobre un archivo propio.
+- **Pruebas** con `@vscode/test-cli` dentro de un VS Code aislado. Las partes externas (GitHub, reloj, avisos) se reemplazan por versiones simuladas, y el rescate se prueba con repositorios de git reales.
+
+Decisiones que se tomaron:
+
+- La fecha se calcula en hora local y no en UTC, para no equivocarse de día cerca de la medianoche.
+- Una revisión superada por otra más reciente se descarta, para no avisar con datos viejos.
+- Ningún error interrumpe tu trabajo: sin conexión o con la sesión vencida, la barra lo dice y ofrece reintentar o reconectar.
+- El commit de rescate está apagado por defecto, pide permiso sobre un solo repositorio y usa la hora real.
+
 ## Licencia
 
 [MIT](LICENSE).
