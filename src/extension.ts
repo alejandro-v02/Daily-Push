@@ -6,6 +6,7 @@ import { iniciarSesion } from './github';
 import { progresoEnTexto } from './meta';
 import {
 	ARCHIVO_RESCATE,
+	describirRescate,
 	evaluarRescate,
 	guardarRepositorio,
 	RAMA_RESCATE,
@@ -88,7 +89,7 @@ export function activate(context: vscode.ExtensionContext) {
 			const { metaDiaria } = leerConfiguracion();
 			const meta = metaDiaria > 1 ? ` Meta: ${progresoEnTexto(resultado.hoy, metaDiaria)}.` : '';
 			vscode.window.showInformationMessage(
-				`Daily Push: racha de ${diasEnTexto(resultado.racha)}. Hoy: ${contribucionesEnTexto(resultado.hoy)}.${meta}`
+				`Daily Push: racha de ${diasEnTexto(resultado.racha)}. Hoy: ${contribucionesEnTexto(resultado.hoy)}.${meta} ${describirRescate(context.globalState, leerConfiguracion().horaRescate)}`
 			);
 		}
 	});

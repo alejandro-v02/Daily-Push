@@ -179,6 +179,14 @@ export async function guardarRepositorio(memoria: Memoria, repositorio: string |
 	await memoria.update(CLAVE_RESCATE, { ...leerRescate(memoria), repositorio });
 }
 
+/** Frase para el usuario sobre si el rescate está activado, y dónde. */
+export function describirRescate(memoria: Memoria, horaRescate: string): string {
+	const { repositorio } = leerRescate(memoria);
+	return repositorio
+		? `Commit de rescate activado a las ${horaRescate} en ${repositorio}.`
+		: 'Commit de rescate desactivado.';
+}
+
 export interface EntradaEvaluacion {
 	memoria: Memoria;
 	racha: number;

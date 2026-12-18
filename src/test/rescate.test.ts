@@ -7,6 +7,7 @@ import type { Memoria } from '../avisos';
 import {
 	ARCHIVO_RESCATE,
 	debeRescatar,
+	describirRescate,
 	ejecutarRescate,
 	evaluarRescate,
 	guardarRepositorio,
@@ -260,6 +261,15 @@ suite('Commit de rescate', function () {
 			await revisar();
 
 			assert.strictEqual(intentos, 1);
+		});
+
+		test('describe si está activado, a qué hora y en qué repositorio', async () => {
+			const m = memoria();
+			assert.strictEqual(describirRescate(m, '21:00'), 'Commit de rescate desactivado.');
+
+			await guardarRepositorio(m, '/mi/repo');
+
+			assert.strictEqual(describirRescate(m, '21:00'), 'Commit de rescate activado a las 21:00 en /mi/repo.');
 		});
 
 		test('desactivar borra el permiso y conserva lo demás', async () => {

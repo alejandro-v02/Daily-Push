@@ -5,6 +5,10 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 ## [Sin publicar]
 
+### Agregado
+
+- `Revisar mi racha ahora` dice si el commit de rescate está activado, a qué hora y en qué repositorio.
+
 ### Corregido
 
 - El commit de rescate ya no puede publicar tus commits sin `push`: si los hay, no actúa y te lo dice.
